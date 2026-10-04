@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portal de Membros e Cursos Exclusivos da Arco Growth" />
+    <meta property="og:title" content="Arco Growth" />
+    <meta property="og:description" content="Portal de Membros e Cursos Exclusivos da Arco Growth" />
+    
+    <!-- DNS prefetch e preconnect para acelerar carregamento de imagens -->
+    <link rel="preconnect" href="https://i.ibb.co" crossorigin />
+    <link rel="dns-prefetch" href="https://i.ibb.co" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230066FF'/><text x='50' y='54' font-family='Montserrat, sans-serif' font-size='44' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'>AG</text></svg>" />
+    <title>Arco Growth</title>
+    <script>
+      // Gracefully capture and suppress cross-origin or third-party script errors that fail due to CORS/Sandboxing
+      (function() {
+        var originalError = console.error;
+        console.error = function() {
+          var args = Array.prototype.slice.call(arguments);
+          var msg = args.map(function(arg) {
+            try {
+              return typeof arg === 'string' ? arg : JSON.stringify(arg);
+            } catch (e) {
+              return String(arg);
+            }
+          }).join(' ');
+
+          if (
+            msg.toLowerCase().includes('script error') || 
+            msg.toLowerCase().includes('youtube') || 
+            msg.toLowerCase().includes('vimeo') || 
+            msg.toLowerCase().includes('iframe') || 
+            msg.toLowerCase().includes('cors') || 
+            msg.toLowerCase().includes('cross-origin') ||
+            msg.toLowerCase().includes('google-analytics') ||
+            msg.toLowerCase().includes('player')
+          ) {
+            return; // Suppress from console.error reporting
+          }
+          originalError.apply(console, arguments);
+        };
+
+        window.onerror = function(message, source, lineno, colno, error) {
+          var msg = String(message || '');
+          if (!message || msg.toLowerCase().includes('script error') || msg.toLowerCase().includes('youtube') || msg.toLowerCase().includes('iframe') || msg.toLowerCase().includes('vimeo') || msg.toLowerCase().includes('cors')) {
+            console.debug('Gracefully suppressed third-party Script error:', message);
+            return true; // Suppress standard error reporting
+          }
+          return false;
+        };
+
+        window.addEventListener('error', function(event) {
+          var msg = String(event.message || '');
+          var source = String(event.filename || '');
+          if (!event.message || msg.toLowerCase().includes('script error') || msg.toLowerCase().includes('youtube') || msg.toLowerCase().includes('iframe') || msg.toLowerCase().includes('vimeo') || source.includes('youtube.com') || source.includes('vimeo.com')) {
+            console.debug('Gracefully suppressed third-party resource error event:', event.message);
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, true); // Use capturing phase to intercept resource loading errors!
+
+        window.addEventListener('unhandledrejection', function(event) {
+          var msg = '';
+          if (event.reason) {
+            msg = String(event.reason.message || event.reason || '');
+          }
+          if (!msg || msg.toLowerCase().includes('script error') || msg.toLowerCase().includes('youtube') || msg.toLowerCase().includes('vimeo')) {
+            console.debug('Gracefully suppressed third-party promise rejection:', msg);
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, true);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

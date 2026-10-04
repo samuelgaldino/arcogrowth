@@ -1,0 +1,8 @@
+{
+  "name": "Arco Growth",
+  "description": "Portal de Membros e Cursos Exclusivos da Arco Growth",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
