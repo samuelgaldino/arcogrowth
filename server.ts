@@ -33,7 +33,6 @@ const upload = multer({
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT || 3000);
-  await pool.query('SELECT 1');
 
   app.use(cors());
   app.use(express.json());

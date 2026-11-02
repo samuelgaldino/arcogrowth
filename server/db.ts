@@ -385,5 +385,9 @@ const initDB = async () => {
 };
 
 initPromise = initDB();
+// Requests still await initPromise; observe startup failures without delaying listen().
+initPromise.catch(() => {
+  console.error('Falha na inicialização do banco. Verifique a conexão PostgreSQL.');
+});
 
 export default pool;
