@@ -1,5 +1,5 @@
 // Entry point for hosts that launch a JavaScript file directly.
-import { register } from 'node:module';
+import { register } from 'tsx/esm/api';
 process.env.NODE_ENV ??= 'production';
-register('tsx/esm', import.meta.url);
+register();
 await import('./server.ts');
