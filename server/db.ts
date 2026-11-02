@@ -5,6 +5,10 @@ import crypto from 'crypto';
 import { newDb, DataType } from 'pg-mem';
 
 const databaseUrl = process.env.DATABASE_URL;
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && !databaseUrl) {
+  throw new Error('DATABASE_URL é obrigatória em produção.');
+}
 
 let activePool: any;
 let isUsingMemoryDb = false;
@@ -61,7 +65,7 @@ const pool = {
       return await activePool.query(text, params);
     } catch (err: any) {
       // If real Postgres connection failed and not already using memory DB, switch to memory DB
-      if (!isUsingMemoryDb && (err.code === 'ECONNREFUSED' || err.message?.includes('connect'))) {
+      if (!isProduction && !isUsingMemoryDb && (err.code === 'ECONNREFUSED' || err.message?.includes('connect'))) {
         console.warn('⚠️ Falha de conexão com PostgreSQL externo. Alternando para engine local pg-mem:', err.message);
         activePool = createMemoryPool();
         isUsingMemoryDb = true;
@@ -245,6 +249,8 @@ const runSchema = async (targetPool: any) => {
   // DADOS DE TESTE (SEED)
   // ==========================================
   
+  if (isProduction) return;
+
   // 1. Admin
   const adminEmail = 'samuelgaldino86@gmail.com';
   const adminRes = await targetPool.query('SELECT * FROM users WHERE email = $1', [adminEmail]);
@@ -367,13 +373,13 @@ const initDB = async () => {
   try {
     await runSchema(activePool);
   } catch (err: any) {
-    if (!isUsingMemoryDb && (err.code === 'ECONNREFUSED' || err.message?.includes('connect'))) {
+    if (!isProduction && !isUsingMemoryDb && (err.code === 'ECONNREFUSED' || err.message?.includes('connect'))) {
       console.warn('⚠️ Conexão PostgreSQL falhou na inicialização. Alternando para pg-mem:', err.message);
       activePool = createMemoryPool();
       isUsingMemoryDb = true;
       await runSchema(activePool);
     } else {
-      console.error('❌ Erro ao inicializar banco de dados:', err);
+      throw err;
     }
   }
 };

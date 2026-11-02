@@ -11,6 +11,10 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { Resend } from 'resend';
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET é obrigatório em produção.');
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || 'arco-growth-secret-key-2026';
 
 // Configuração do Multer para upload de imagens (agora em memória para mandar pro ImgBB)
@@ -28,7 +32,8 @@ const upload = multer({
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3000);
+  await pool.query('SELECT 1');
 
   app.use(cors());
   app.use(express.json());
@@ -1834,4 +1839,7 @@ async function startServer() {
   });
 }
 
-startServer();
+startServer().catch(() => {
+  console.error('Não foi possível iniciar o servidor. Verifique a configuração e a conexão com o banco.');
+  process.exit(1);
+});
