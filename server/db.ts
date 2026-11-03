@@ -101,6 +101,13 @@ const runSchema = async (targetPool: any) => {
   }
 
   await targetPool.query(`
+    CREATE TABLE IF NOT EXISTS image_assets (
+      id TEXT PRIMARY KEY,
+      mime_type TEXT NOT NULL,
+      content_base64 TEXT NOT NULL,
+      remote_url TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       email TEXT UNIQUE NOT NULL,

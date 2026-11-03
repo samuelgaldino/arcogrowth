@@ -21,17 +21,24 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('arco_token'));
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'ADMIN' | 'CLIENT'>('CLIENT');
 
   useEffect(() => {
+    localStorage.removeItem('arco_token');
+    sessionStorage.removeItem('arco_token');
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
     if (token) {
       fetch('/api/auth/me', {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal
       })
       .then(async (res) => {
-        if (res.status === 401) {
+        if (res.status === 401 || res.status === 403) {
           logout();
           return null;
         }
@@ -41,20 +48,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return res.json();
       })
       .then(data => {
-        if (data && data.user) {
+        if (!controller.signal.aborted && data && data.user) {
           setUser(data.user);
           setViewMode(data.user.role);
         }
       })
-      .catch(err => console.error('Erro ao buscar usuário:', err))
-      .finally(() => setIsLoading(false));
+      .catch(err => { if (!controller.signal.aborted) console.error('Erro ao buscar usuário:', err); })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     } else {
       setIsLoading(false);
     }
+    return () => controller.abort();
   }, [token]);
 
   const login = (newToken: string, newUser: User) => {
-    localStorage.setItem('arco_token', newToken);
+    // Keep the session only in memory: reopening or refreshing requires login.
     setToken(newToken);
     setUser(newUser);
     setViewMode(newUser.role);
