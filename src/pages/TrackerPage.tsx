@@ -437,7 +437,7 @@ export function TrackerPage() {
   };
 
   return (
-    <div className="space-y-8 pb-16 text-white">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-4 py-6 text-white sm:px-6 sm:py-8 lg:space-y-8 lg:px-8 lg:pb-16">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMsg && (
@@ -458,14 +458,14 @@ export function TrackerPage() {
       </AnimatePresence>
 
       {/* TOP HEADER & MONTH SELECTOR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-6">
+      <div className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#0E121A]/80 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#F59E0B] shadow-[0_0_15px_rgba(245,158,11,0.15)]">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#F59E0B] shadow-[0_0_15px_rgba(245,158,11,0.15)]">
               <Briefcase size={22} />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex items-center gap-2.5">
+              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-2.5">
                 Controle Comercial
                 {isAdminView && (
                   <span className="text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
@@ -483,7 +483,7 @@ export function TrackerPage() {
         </div>
 
         {/* Month Selector Bar */}
-        <div className="flex items-center gap-2 self-start md:self-auto bg-[#0E121A] border border-white/10 p-1.5 rounded-xl shadow-lg shadow-black/40">
+        <div className="flex max-w-full flex-wrap items-center gap-1 self-start rounded-xl border border-white/10 bg-black/20 p-1.5 xl:shrink-0">
           <button
             onClick={handlePrevMonth}
             className="p-2 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors"
@@ -492,9 +492,9 @@ export function TrackerPage() {
             <ChevronLeft size={18} />
           </button>
 
-          <div className="px-3 py-1 flex items-center gap-2 min-w-[170px] justify-center">
+          <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1 py-1 sm:px-3">
             <Calendar size={15} className="text-[#F59E0B]" />
-            <span className="text-sm font-bold tracking-wide uppercase font-mono text-white">
+            <span className="whitespace-nowrap text-xs sm:text-sm font-bold tracking-wide uppercase font-mono text-white">
               {monthDisplay}
             </span>
           </div>
@@ -520,8 +520,8 @@ export function TrackerPage() {
 
       {/* ADMIN TABS SWITCH (Turma vs Lançamento Próprio) */}
       {isAdminView && (
-        <div className="flex items-center justify-between border-b border-white/5 pb-4">
-          <div className="flex items-center gap-2 bg-[#0E121A] p-1.5 rounded-xl border border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
+          <div className="flex flex-wrap items-center gap-2 bg-[#0E121A] p-1.5 rounded-xl border border-white/10">
             <button
               onClick={() => setAdminTab('TURMA')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
@@ -689,7 +689,7 @@ export function TrackerPage() {
                 </p>
               </div>
 
-              <div className="relative min-w-[260px]">
+              <div className="relative w-full sm:w-64 sm:shrink-0">
                 <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
                 <input
                   type="text"
@@ -920,14 +920,14 @@ export function TrackerPage() {
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative rounded-3xl bg-gradient-to-br from-[#0E121A] via-[#131924] to-[#0B0E14] border border-amber-500/20 p-6 sm:p-8 space-y-6 shadow-2xl shadow-black/40 overflow-hidden group"
+            className="relative rounded-3xl bg-gradient-to-br from-[#0E121A] via-[#131924] to-[#0B0E14] border border-amber-500/20 p-5 sm:p-7 space-y-6 shadow-2xl shadow-black/40 overflow-hidden group"
           >
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#F59E0B]/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
             {/* Header of Goal Card */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+            <div className="flex flex-col gap-5 relative z-10 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]" />
@@ -940,7 +940,7 @@ export function TrackerPage() {
                 </h2>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
                 <button
                   onClick={openGoalModal}
                   className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/80 hover:text-white border border-white/10 text-xs font-bold transition-all"
@@ -954,13 +954,13 @@ export function TrackerPage() {
                   className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-xs shadow-lg shadow-amber-500/25 transition-all active:scale-95"
                 >
                   <Plus size={16} />
-                  <span>+ Atualizar Meus Números</span>
+                  <span>Atualizar Meus Números</span>
                 </button>
               </div>
             </div>
 
             {/* Big Numbers Realizado vs Meta */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2 border-t border-white/5 relative z-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 rounded-2xl border border-white/5 bg-black/15 p-4 sm:p-5 relative z-10">
               <div className="space-y-1">
                 <span className="text-xs font-mono text-white/50 uppercase tracking-wider">
                   Realizado no Mês
@@ -1035,7 +1035,7 @@ export function TrackerPage() {
           </motion.div>
 
           {/* GRID DE MÉTRICAS DO FUNIL (4 CARDS SEGUINDO O DESIGN SYSTEM) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
             {/* Card 1: Leads */}
             <motion.div
               whileHover={{ y: -4 }}
