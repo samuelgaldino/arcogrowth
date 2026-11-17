@@ -50,7 +50,7 @@ export function Layout() {
                     decoding="async" 
                     referrerPolicy="no-referrer" 
                     onError={() => setLogoUrl('')}
-                    className="h-9 w-auto object-contain" 
+                    className="h-9 w-auto rounded-lg object-contain" 
                   />
                 ) : (
                   <div className="w-9 h-9 bg-[var(--secondary)] rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-[var(--secondary)]/20">
@@ -214,7 +214,7 @@ export function Layout() {
               decoding="async" 
               referrerPolicy="no-referrer" 
               onError={() => setLogoUrl('')}
-              className="h-8 w-auto object-contain" 
+              className="h-8 w-auto rounded-lg object-contain" 
             />
           ) : (
             <div className="w-8 h-8 bg-[var(--secondary)] rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-[var(--secondary)]/20">
@@ -244,7 +244,7 @@ export function Layout() {
                 decoding="async" 
                 referrerPolicy="no-referrer" 
                 onError={() => setLogoUrl('')}
-                className="h-9 w-auto object-contain" 
+                className="h-9 w-auto rounded-lg object-contain" 
               />
             ) : (
               <div className="w-9 h-9 bg-[var(--secondary)] rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-[var(--secondary)]/20">

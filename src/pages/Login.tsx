@@ -148,7 +148,7 @@ export function Login() {
                   loading="eager" 
                   decoding="async" 
                   onError={() => setLogoUrl('')}
-                  className="h-9 w-auto object-contain" 
+                  className="h-9 w-auto rounded-lg object-contain" 
                   referrerPolicy="no-referrer" 
                 />
               ) : (
