@@ -497,7 +497,7 @@ export function AdminSettings() {
               <img 
                 src={logoPreview || logoUrl} 
                 alt="Logo Preview" 
-                className="max-w-full max-h-full rounded-xl object-contain"
+                className="max-w-full max-h-full object-contain"
               />
             ) : (
               <span className="text-xs text-[var(--muted-foreground)] font-mono">Sem Logo</span>
