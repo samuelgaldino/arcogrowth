@@ -1,3 +1,4 @@
+import { PLATFORM_LOGO, resolvePlatformLogo } from '../utils/branding';
 import { useState, useEffect } from 'react';
 import { Outlet, Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,13 +10,13 @@ export function Layout() {
   const { theme, setTheme } = useTheme();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null>(PLATFORM_LOGO);
 
   useEffect(() => {
     fetch('/api/settings')
       .then(res => res.json())
       .then(data => {
-        if (data.logo_url) setLogoUrl(data.logo_url);
+        setLogoUrl(resolvePlatformLogo(data.logo_url));
       })
       .catch(console.error);
   }, []);

@@ -1,3 +1,4 @@
+import { PLATFORM_LOGO, resolvePlatformLogo } from '../utils/branding';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { 
@@ -77,7 +78,7 @@ export function AdminSettings() {
   const [bannerMobileUrl, setBannerMobileUrl] = useState<string>('');
   const [bannerText, setBannerText] = useState<string>('Olá, {nome}. Continue sua jornada de aprendizado e aplique as melhores estratégias no seu negócio.');
   const [bannerLink, setBannerLink] = useState<string>('');
-  const [logoUrl, setLogoUrl] = useState<string>('');
+  const [logoUrl, setLogoUrl] = useState<string>(PLATFORM_LOGO);
   const [file, setFile] = useState<File | null>(null);
   const [mobileFile, setMobileFile] = useState<File | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -133,7 +134,7 @@ export function AdminSettings() {
         if (data.banner_mobile_url !== undefined) setBannerMobileUrl(data.banner_mobile_url);
         if (data.banner_text !== undefined) setBannerText(data.banner_text);
         if (data.banner_link !== undefined) setBannerLink(data.banner_link);
-        if (data.logo_url !== undefined) setLogoUrl(data.logo_url);
+        setLogoUrl(resolvePlatformLogo(data.logo_url));
       })
       .catch(err => console.error(err));
 
