@@ -1,3 +1,4 @@
+import { PLATFORM_LOGO, resolvePlatformLogo } from '../utils/branding';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,7 +13,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null>(PLATFORM_LOGO);
   const { login, user } = useAuth();
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
@@ -27,7 +28,7 @@ export function Login() {
     fetch('/api/settings')
       .then(res => res.json())
       .then(data => {
-        if (data.logo_url) setLogoUrl(data.logo_url);
+        setLogoUrl(resolvePlatformLogo(data.logo_url));
       })
       .catch(console.error);
   }, []);

@@ -3,6 +3,7 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import cors from 'cors';
 import pool from './server/db';
+import { storeImage } from './server/images';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
@@ -45,43 +46,25 @@ async function startServer() {
     immutable: true
   }));
 
-  // Helper universal de salvamento de imagens (ImgBB com fallback local garantido)
-  const saveUploadedImage = async (file: any): Promise<string> => {
-    const imgbbKey = process.env.IMGBB_API_KEY;
-    if (imgbbKey) {
-      try {
-        const base64Image = file.buffer.toString('base64');
-        const formData = new URLSearchParams();
-        formData.append('key', imgbbKey);
-        formData.append('image', base64Image);
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7000);
-
-        const imgbbRes = await fetch('https://api.imgbb.com/1/upload', {
-          method: 'POST',
-          body: formData,
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-
-        const imgbbData = await imgbbRes.json();
-        if (imgbbData && imgbbData.success && imgbbData.data) {
-          return imgbbData.data.display_url || imgbbData.data.url;
-        }
-      } catch (err) {
-        console.warn('⚠️ Falha ou timeout no ImgBB, utilizando armazenamento local como fallback:', err);
-      }
+  // Servir imagens armazenadas no banco de dados
+  app.get('/api/images/:id', async (req, res) => {
+    if (!/^[a-f0-9-]{36}$/.test(req.params.id)) return res.sendStatus(404);
+    try {
+      const result = await pool.query('SELECT mime_type, content_base64 FROM image_assets WHERE id = $1', [req.params.id]);
+      const asset = result.rows[0];
+      if (!asset) return res.sendStatus(404);
+      res.set('Content-Type', asset.mime_type);
+      res.set('X-Content-Type-Options', 'nosniff');
+      res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(Buffer.from(asset.content_base64, 'base64'));
+    } catch {
+      res.status(503).json({ error: 'Imagem temporariamente indisponível.' });
     }
+  });
 
-    // Armazenamento local no próprio servidor
-    const ext = path.extname(file.originalname) || (file.mimetype === 'image/png' ? '.png' : file.mimetype === 'image/webp' ? '.webp' : '.jpg');
-    const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}${ext}`;
-    const filePath = path.join(uploadsDir, filename);
-
-    fs.writeFileSync(filePath, file.buffer);
-    return `/uploads/${filename}`;
-  };
+  // Helper universal de salvamento de imagens (banco de dados + ImgBB opcional)
+  const saveUploadedImage = (file: Express.Multer.File) =>
+    storeImage(file, pool, process.env.IMGBB_API_KEY);
 
   // ==========================================
   // ROTAS DE AUTENTICAÇÃO
