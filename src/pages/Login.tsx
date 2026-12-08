@@ -19,7 +19,7 @@ export function Login() {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard', { replace: true });
+      navigate(user.role === 'ADMIN' ? '/admin/users' : '/dashboard', { replace: true });
     }
   }, [user, navigate]);
 
@@ -52,7 +52,7 @@ export function Login() {
       if (!res.ok) throw new Error(data.error || 'Erro ao processar solicitação');
 
       login(data.token, data.user);
-      navigate(data.user.role === 'ADMIN' ? '/admin' : '/dashboard');
+      navigate(data.user.role === 'ADMIN' ? '/admin/users' : '/dashboard');
     } catch (err: any) {
       setError(err.message);
     } finally {

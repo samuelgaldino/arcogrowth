@@ -1,9 +1,248 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Plus, Check, X, Trash2, Key, Eye, EyeOff } from 'lucide-react';
+import { Plus, Check, X, Trash2, Key, Eye, EyeOff, ChevronDown, BookOpen, Search } from 'lucide-react';
 
 type User = { id: number; email: string; name: string; courses: number[]; expires_at: string | null; plain_password?: string | null; };
 type Course = { id: number; title: string; };
+
+function CourseAccessMultiSelect({
+  user,
+  courses,
+  onToggleCourse,
+  onSetAllCourses,
+}: {
+  user: User;
+  courses: Course[];
+  onToggleCourse: (userId: number, courseId: number) => Promise<void>;
+  onSetAllCourses: (userId: number, courseIds: number[], grant: boolean) => Promise<void>;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [pendingCourseIds, setPendingCourseIds] = useState<number[]>([]);
+  const [dropdownStyle, setDropdownStyle] = useState<{ top?: number; bottom?: number; left: number; width: number }>({ left: 0, width: 280 });
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedCourses = courses.filter(c => user.courses.includes(c.id));
+  const filteredCourses = courses.filter(c =>
+    c.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const updatePosition = () => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const width = Math.max(rect.width, 290);
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const estimatedHeight = Math.min(courses.length * 44 + 110, 320);
+
+    const left = Math.min(rect.left, window.innerWidth - width - 16);
+    if (spaceBelow < estimatedHeight && rect.top > estimatedHeight) {
+      setDropdownStyle({
+        bottom: window.innerHeight - rect.top + 6,
+        left: Math.max(16, left),
+        width,
+      });
+    } else {
+      setDropdownStyle({
+        top: rect.bottom + 6,
+        left: Math.max(16, left),
+        width,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    updatePosition();
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        triggerRef.current && !triggerRef.current.contains(target) &&
+        dropdownRef.current && !dropdownRef.current.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+
+    const handleReposition = () => updatePosition();
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('resize', handleReposition);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('resize', handleReposition);
+    };
+  }, [isOpen, courses.length]);
+
+  const handleToggle = async (courseId: number) => {
+    if (pendingCourseIds.includes(courseId)) return;
+    setPendingCourseIds(prev => [...prev, courseId]);
+    try {
+      await onToggleCourse(user.id, courseId);
+    } finally {
+      setPendingCourseIds(prev => prev.filter(id => id !== courseId));
+    }
+  };
+
+  const allSelected = courses.length > 0 && selectedCourses.length === courses.length;
+
+  const getSummaryLabel = () => {
+    if (courses.length === 0) return 'Nenhum curso cadastrado';
+    if (selectedCourses.length === 0) return 'Selecionar cursos...';
+    if (selectedCourses.length === 1) return selectedCourses[0].title;
+    return `${selectedCourses[0].title} +${selectedCourses.length - 1}`;
+  };
+
+  return (
+    <div className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => {
+          if (!isOpen) {
+            setSearchTerm('');
+            updatePosition();
+          }
+          setIsOpen(prev => !prev);
+        }}
+        className={`w-full min-w-[230px] max-w-[280px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition-all cursor-pointer ${
+          isOpen
+            ? 'border-[var(--secondary)] ring-2 ring-[var(--secondary)]/20 bg-[var(--background)]'
+            : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--secondary)]/60'
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <BookOpen size={14} className={selectedCourses.length > 0 ? 'text-[var(--secondary)] shrink-0' : 'text-[var(--muted-foreground)] shrink-0'} />
+          <span className={`truncate ${selectedCourses.length > 0 ? 'text-[var(--foreground)] font-medium' : 'text-[var(--muted-foreground)]'}`}>
+            {getSummaryLabel()}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {selectedCourses.length > 0 && (
+            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-[var(--secondary)]/15 text-[var(--secondary)]">
+              {selectedCourses.length}/{courses.length}
+            </span>
+          )}
+          <ChevronDown
+            size={14}
+            className={`text-[var(--muted-foreground)] transition-transform duration-200 ${isOpen ? 'rotate-180 text-[var(--secondary)]' : ''}`}
+          />
+        </div>
+      </button>
+
+      {isOpen && (
+        <div
+          ref={dropdownRef}
+          style={{
+            position: 'fixed',
+            top: dropdownStyle.top,
+            bottom: dropdownStyle.bottom,
+            left: dropdownStyle.left,
+            width: dropdownStyle.width,
+          }}
+          className="z-[70] bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--muted)]/40 flex items-center justify-between">
+            <span className="text-xs font-semibold text-[var(--foreground)]">
+              Liberar Cursos
+            </span>
+            <span className="text-[11px] text-[var(--muted-foreground)]">
+              {selectedCourses.length} de {courses.length} liberado(s)
+            </span>
+          </div>
+
+          {courses.length > 4 && (
+            <div className="p-2 border-b border-[var(--border)]">
+              <div className="relative">
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  placeholder="Buscar curso..."
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--secondary)]"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="max-h-60 overflow-y-auto py-1 divide-y divide-[var(--border)]/40">
+            {filteredCourses.length === 0 ? (
+              <div className="px-3 py-4 text-center text-xs text-[var(--muted-foreground)]">
+                Nenhum curso encontrado.
+              </div>
+            ) : (
+              filteredCourses.map(course => {
+                const hasAccess = user.courses.includes(course.id);
+                const isPending = pendingCourseIds.includes(course.id);
+                return (
+                  <button
+                    key={course.id}
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleToggle(course.id)}
+                    className={`w-full px-3 py-2.5 flex items-center gap-3 text-left text-xs transition-colors cursor-pointer ${
+                      hasAccess
+                        ? 'bg-[var(--secondary)]/5 hover:bg-[var(--secondary)]/10'
+                        : 'hover:bg-[var(--muted)]/60'
+                    } ${isPending ? 'opacity-60' : ''}`}
+                  >
+                    <span
+                      className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                        hasAccess
+                          ? 'bg-[var(--secondary)] border-[var(--secondary)] text-white'
+                          : 'border-[var(--border)] bg-[var(--background)]'
+                      }`}
+                    >
+                      {hasAccess && <Check size={11} strokeWidth={3} />}
+                    </span>
+                    <span className={`flex-1 truncate ${hasAccess ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}`}>
+                      {course.title}
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          {courses.length > 1 && (
+            <div className="px-3 py-2 border-t border-[var(--border)] bg-[var(--muted)]/20 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetIds = allSelected
+                    ? user.courses
+                    : courses.filter(c => !user.courses.includes(c.id)).map(c => c.id);
+                  onSetAllCourses(user.id, targetIds, !allSelected);
+                }}
+                className="text-[11px] font-medium text-[var(--secondary)] hover:underline cursor-pointer"
+              >
+                {allSelected ? 'Remover todos' : 'Liberar todos'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function AdminUsers() {
   const { token } = useAuth();
@@ -25,13 +264,14 @@ export function AdminUsers() {
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   const fetchData = () => {
+    if (!token) return;
     // Fetch Users
     fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } })
       .then(res => res.json())
       .then(data => setUsers(Array.isArray(data) ? data : []))
       .catch(console.error);
       
-    // Fetch Courses (for the toggle list)
+    // Fetch Courses (for the multi-select list)
     fetch('/api/admin/courses', { headers: { Authorization: `Bearer ${token}` } })
       .then(res => res.json())
       .then(data => setCourses(Array.isArray(data) ? data : []))
@@ -39,8 +279,10 @@ export function AdminUsers() {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (token) {
+      fetchData();
+    }
+  }, [token]);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,13 +334,60 @@ export function AdminUsers() {
   };
 
   const toggleAccess = async (userId: number, courseId: number) => {
+    // Optimistic UI update
+    setUsers(prev =>
+      prev.map(u => {
+        if (u.id !== userId) return u;
+        const hasAccess = u.courses.includes(courseId);
+        return {
+          ...u,
+          courses: hasAccess
+            ? u.courses.filter(id => id !== courseId)
+            : [...u.courses, courseId],
+        };
+      })
+    );
+
     try {
-      await fetch(`/api/admin/users/${userId}/access/${courseId}`, {
+      const res = await fetch(`/api/admin/users/${userId}/access/${courseId}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });
-      fetchData(); // Refresh to get updated access list
-    } catch (err) { console.error(err); }
+      if (!res.ok) {
+        fetchData();
+      }
+    } catch (err) {
+      console.error(err);
+      fetchData();
+    }
+  };
+
+  const handleSetAllCourses = async (userId: number, courseIdsToToggle: number[], grant: boolean) => {
+    if (courseIdsToToggle.length === 0) return;
+
+    setUsers(prev =>
+      prev.map(u => {
+        if (u.id !== userId) return u;
+        return {
+          ...u,
+          courses: grant ? courses.map(c => c.id) : [],
+        };
+      })
+    );
+
+    try {
+      await Promise.all(
+        courseIdsToToggle.map(courseId =>
+          fetch(`/api/admin/users/${userId}/access/${courseId}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+          })
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      fetchData();
+    }
   };
 
   const handleDeleteUser = async (userId: number) => {
@@ -207,26 +496,12 @@ export function AdminUsers() {
                     {user.expires_at ? new Date(user.expires_at).toLocaleDateString('pt-BR') : 'Vitalício'}
                   </td>
                   <td className="p-4">
-                    <div className="flex flex-col gap-2">
-                      {courses.map(course => {
-                        const hasAccess = user.courses.includes(course.id);
-                        return (
-                          <button
-                            key={course.id}
-                            onClick={() => toggleAccess(user.id, course.id)}
-                            className={`flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border transition-colors w-fit ${
-                              hasAccess 
-                                ? 'bg-green-500/10 border-green-500/20 text-green-600 hover:bg-red-500/10 hover:border-red-500/20 hover:text-red-600' 
-                                : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--secondary)] hover:text-[var(--secondary)]'
-                            }`}
-                            title={hasAccess ? "Clique para remover acesso" : "Clique para liberar acesso"}
-                          >
-                            {hasAccess ? <Check size={14} /> : <X size={14} />}
-                            {course.title}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <CourseAccessMultiSelect
+                      user={user}
+                      courses={courses}
+                      onToggleCourse={toggleAccess}
+                      onSetAllCourses={handleSetAllCourses}
+                    />
                   </td>
                   <td className="p-4 text-right col-actions">
                     <div className="flex items-center justify-end gap-1">

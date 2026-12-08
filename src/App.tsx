@@ -34,6 +34,20 @@ function ProtectedRoute({ children, requireAdmin = false }: { children: React.Re
   return <>{children}</>;
 }
 
+function HomeRedirect() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">Carregando...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Navigate to={user.role === 'ADMIN' ? '/admin/users' : '/dashboard'} replace />;
+}
+
 export default function App() {
   return (
     <ThemeProvider defaultTheme="system" storageKey="arco-theme">
@@ -46,7 +60,7 @@ export default function App() {
             
             <Route path="/" element={<Layout />}>
               {/* Redirecionamento base */}
-              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route index element={<HomeRedirect />} />
               
               {/* Rotas do Cliente */}
               <Route path="dashboard" element={

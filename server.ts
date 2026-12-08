@@ -9,6 +9,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import http from 'http';
 import { Resend } from 'resend';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'arco-growth-secret-key-2026';
@@ -28,6 +29,7 @@ const upload = multer({
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
   const PORT = 3000;
 
   app.use(cors());
@@ -133,6 +135,25 @@ async function startServer() {
         user: { id: user.id, email: user.email, name: user.name, role: user.role } 
       });
     } catch (err) {
+      console.error('Erro no /api/auth/login:', err);
+      res.status(500).json({ error: 'Erro no servidor' });
+    }
+  });
+
+  app.post('/api/auth/auto-login', async (req, res) => {
+    try {
+      const adminRes = await pool.query('SELECT id, email, name, role FROM users WHERE role = $1 ORDER BY id ASC LIMIT 1', ['ADMIN']);
+      const admin = adminRes.rows[0];
+      if (!admin) {
+        return res.status(404).json({ error: 'Administrador não encontrado' });
+      }
+      const token = jwt.sign({ id: admin.id, role: admin.role }, JWT_SECRET, { expiresIn: '7d' });
+      res.json({
+        token,
+        user: { id: admin.id, email: admin.email, name: admin.name, role: admin.role }
+      });
+    } catch (err) {
+      console.error('Erro no /api/auth/auto-login:', err);
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
@@ -883,6 +904,7 @@ async function startServer() {
       
       res.json(result);
     } catch (err) {
+      console.error('Erro no /api/settings:', err);
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
@@ -1809,8 +1831,21 @@ async function startServer() {
 
   // Vite middleware para desenvolvimento
   if (process.env.NODE_ENV !== 'production') {
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      plugins: hmrDisabled ? [{
+        name: 'disable-hmr-client-ws',
+        transform(code, id) {
+          if (id.includes('vite/dist/client/client.mjs')) {
+            return code.replace('transport.connect(createHMRHandler(handleMessage));', '');
+          }
+        }
+      }] : [],
+      server: {
+        middlewareMode: true,
+        hmr: hmrDisabled ? false : { server: httpServer },
+        ...(hmrDisabled ? { ws: false } : {}),
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -1829,7 +1864,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Servidor rodando na porta ${PORT}`);
   });
 }

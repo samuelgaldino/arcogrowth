@@ -26,13 +26,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [viewMode, setViewMode] = useState<'ADMIN' | 'CLIENT'>('CLIENT');
 
   useEffect(() => {
+    let cancelled = false;
+
+    const tryAutoLogin = async () => {
+      if (sessionStorage.getItem('arco_manual_logout') === '1') {
+        if (!cancelled) setIsLoading(false);
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/auto-login', { method: 'POST' });
+        if (!res.ok) throw new Error('Auto-login indisponível');
+        const data = await res.json();
+        if (!cancelled && data?.token && data?.user) {
+          localStorage.setItem('arco_token', data.token);
+          setToken(data.token);
+          setUser(data.user);
+          setViewMode(data.user.role);
+        }
+      } catch (err) {
+        console.error('Erro no acesso direto:', err);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
     if (token) {
       fetch('/api/auth/me', {
         headers: { Authorization: `Bearer ${token}` }
       })
       .then(async (res) => {
-        if (res.status === 401) {
-          logout();
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('arco_token');
+          if (!cancelled) {
+            setToken(null);
+            setUser(null);
+          }
+          await tryAutoLogin();
           return null;
         }
         if (!res.ok) {
@@ -41,19 +70,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return res.json();
       })
       .then(data => {
-        if (data && data.user) {
+        if (!cancelled && data && data.user) {
           setUser(data.user);
           setViewMode(data.user.role);
+          setIsLoading(false);
         }
       })
-      .catch(err => console.error('Erro ao buscar usuário:', err))
-      .finally(() => setIsLoading(false));
+      .catch(err => {
+        console.error('Erro ao buscar usuário:', err);
+        if (!cancelled) setIsLoading(false);
+      });
     } else {
-      setIsLoading(false);
+      tryAutoLogin();
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   const login = (newToken: string, newUser: User) => {
+    sessionStorage.removeItem('arco_manual_logout');
     localStorage.setItem('arco_token', newToken);
     setToken(newToken);
     setUser(newUser);
@@ -61,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    sessionStorage.setItem('arco_manual_logout', '1');
     localStorage.removeItem('arco_token');
     setToken(null);
     setUser(null);

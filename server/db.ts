@@ -47,9 +47,21 @@ if (!databaseUrl) {
     ssl: { rejectUnauthorized: false },
     connectionTimeoutMillis: 3000
   });
+  activePool.on('error', (err: any) => {
+    console.warn('⚠️ Erro no pool PostgreSQL externo:', err?.message || err);
+  });
 }
 
 let initPromise: Promise<void> | null = null;
+
+const switchToMemoryDb = async (reason?: any) => {
+  if (!isUsingMemoryDb) {
+    console.warn('⚠️ Alternando para engine local pg-mem:', reason?.message || reason || 'falha de conexão');
+    activePool = createMemoryPool();
+    isUsingMemoryDb = true;
+    await runSchema(activePool);
+  }
+};
 
 // Wrapper pool that can delegate queries
 const pool = {
@@ -60,12 +72,8 @@ const pool = {
     try {
       return await activePool.query(text, params);
     } catch (err: any) {
-      // If real Postgres connection failed and not already using memory DB, switch to memory DB
-      if (!isUsingMemoryDb && (err.code === 'ECONNREFUSED' || err.message?.includes('connect'))) {
-        console.warn('⚠️ Falha de conexão com PostgreSQL externo. Alternando para engine local pg-mem:', err.message);
-        activePool = createMemoryPool();
-        isUsingMemoryDb = true;
-        await runSchema(activePool);
+      if (!isUsingMemoryDb) {
+        await switchToMemoryDb(err);
         return activePool.query(text, params);
       }
       throw err;
@@ -79,7 +87,15 @@ const pool = {
     if (initPromise) {
       await initPromise;
     }
-    return activePool.connect();
+    try {
+      return await activePool.connect();
+    } catch (err: any) {
+      if (!isUsingMemoryDb) {
+        await switchToMemoryDb(err);
+        return activePool.connect();
+      }
+      throw err;
+    }
   }
 };
 
@@ -367,8 +383,8 @@ const initDB = async () => {
   try {
     await runSchema(activePool);
   } catch (err: any) {
-    if (!isUsingMemoryDb && (err.code === 'ECONNREFUSED' || err.message?.includes('connect'))) {
-      console.warn('⚠️ Conexão PostgreSQL falhou na inicialização. Alternando para pg-mem:', err.message);
+    if (!isUsingMemoryDb) {
+      console.warn('⚠️ Conexão PostgreSQL falhou na inicialização. Alternando para pg-mem:', err?.message || err);
       activePool = createMemoryPool();
       isUsingMemoryDb = true;
       await runSchema(activePool);
