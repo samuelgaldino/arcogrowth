@@ -1,9 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import cors from 'cors';
 import pool from './server/db';
-import { storeImage } from './server/images';
+import { storeImage, supportedImageTypes } from './server/images';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
@@ -15,15 +14,15 @@ import { Resend } from 'resend';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'arco-growth-secret-key-2026';
 
-// Configuração do Multer para upload de imagens (agora em memória para mandar pro ImgBB)
+// Configuração do Multer para upload de imagens (em memória para salvar no banco e/ou ImgBB)
 const upload = multer({ 
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
   fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
+    if (supportedImageTypes.has(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Apenas imagens são permitidas.'));
+      cb(new Error('Apenas imagens PNG, JPEG, WebP, GIF ou AVIF são permitidas.'));
     }
   }
 });
@@ -31,7 +30,7 @@ const upload = multer({
 async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3000);
 
   app.use(cors());
   app.use(express.json());
@@ -123,7 +122,14 @@ async function startServer() {
     }
   });
 
+  app.get('/api/health', (req, res) => {
+    res.json({ ok: true });
+  });
+
   app.post('/api/auth/auto-login', async (req, res) => {
+    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_AUTO_LOGIN !== 'true') {
+      return res.status(403).json({ error: 'Login automático desabilitado em produção.' });
+    }
     try {
       const adminRes = await pool.query('SELECT id, email, name, role FROM users WHERE role = $1 ORDER BY id ASC LIMIT 1', ['ADMIN']);
       const admin = adminRes.rows[0];
@@ -1814,6 +1820,7 @@ async function startServer() {
 
   // Vite middleware para desenvolvimento
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
       plugins: hmrDisabled ? [{
@@ -1833,14 +1840,28 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static('dist', {
-      maxAge: '7d',
-      immutable: true,
-      index: false
+    const distDir = path.resolve(process.cwd(), 'dist');
+    const assetsDir = path.join(distDir, 'assets');
+    if (fs.existsSync(assetsDir)) {
+      app.use('/assets', express.static(assetsDir, {
+        maxAge: '7d',
+        immutable: true,
+      }));
+    }
+    app.use(express.static(distDir, {
+      maxAge: '1h',
+      index: false,
     }));
     app.use((req, res, next) => {
-      if (req.method === 'GET') {
-        res.sendFile(path.resolve('dist/index.html'));
+      if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/api/')) {
+        const indexPath = path.join(distDir, 'index.html');
+        if (!fs.existsSync(indexPath)) {
+          return res.status(503).send('Build ausente. Execute "npm run build" antes de iniciar.');
+        }
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        res.sendFile(indexPath);
       } else {
         next();
       }
@@ -1852,4 +1873,7 @@ async function startServer() {
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('❌ Falha fatal ao iniciar servidor:', err);
+  process.exit(1);
+});

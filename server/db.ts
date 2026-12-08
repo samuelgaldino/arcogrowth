@@ -37,6 +37,14 @@ const createMemoryPool = () => {
   return new pgAdapter.Pool();
 };
 
+const getPoolSslConfig = (url: string) => {
+  if (url.includes('sslmode=disable')) return false;
+  if (url.includes('localhost') || url.includes('127.0.0.1')) {
+    return url.includes('sslmode=require') ? { rejectUnauthorized: false } : false;
+  }
+  return { rejectUnauthorized: false };
+};
+
 if (!databaseUrl) {
   console.warn('⚠️ DATABASE_URL não encontrada. Inicializando PostgreSQL em memória (pg-mem).');
   activePool = createMemoryPool();
@@ -44,8 +52,8 @@ if (!databaseUrl) {
 } else {
   activePool = new Pool({
     connectionString: databaseUrl,
-    ssl: { rejectUnauthorized: false },
-    connectionTimeoutMillis: 3000
+    ssl: getPoolSslConfig(databaseUrl),
+    connectionTimeoutMillis: 5000
   });
   activePool.on('error', (err: any) => {
     console.warn('⚠️ Erro no pool PostgreSQL externo:', err?.message || err);
