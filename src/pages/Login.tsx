@@ -132,14 +132,14 @@ export function Login() {
       </div>
 
       {/* Right side: login card */}
-      <div className="w-full md:w-1/2 lg:w-2/5 xl:w-[35%] flex items-center justify-center p-6 md:p-12 z-20">
+      <div className="w-full md:w-1/2 lg:w-2/5 xl:w-[35%] flex items-center justify-center p-4 sm:p-6 md:p-12 pt-16 md:pt-12 z-20">
         <motion.div 
           initial={{ opacity: 0, y: 35 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="w-full max-w-md bg-[var(--card)] p-8 rounded-2xl shadow-2xl border border-[var(--border)] flex flex-col"
+          className="w-full max-w-md bg-[var(--card)] p-6 sm:p-8 rounded-2xl shadow-2xl border border-[var(--border)] flex flex-col"
         >
-          <div className="text-center mb-8 flex flex-col items-center">
+          <div className="text-center mb-6 sm:mb-8 flex flex-col items-center">
             <div className="flex items-center gap-3 mb-3">
               {logoUrl ? (
                 <img 
@@ -156,7 +156,7 @@ export function Login() {
                   AG
                 </div>
               )}
-              <span className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
+              <span className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
                 Arco Growth
               </span>
             </div>

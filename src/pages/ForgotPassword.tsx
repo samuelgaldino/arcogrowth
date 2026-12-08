@@ -34,8 +34,8 @@ export function ForgotPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--background)] p-4">
-      <div className="w-full max-w-md bg-[var(--card)] p-8 rounded-2xl shadow-lg border border-[var(--border)]">
-        <div className="flex justify-center mb-8">
+      <div className="w-full max-w-md bg-[var(--card)] p-6 sm:p-8 rounded-2xl shadow-lg border border-[var(--border)]">
+        <div className="flex justify-center mb-6 sm:mb-8">
           <div className="w-12 h-12 bg-[var(--secondary)] rounded-xl flex items-center justify-center text-white font-bold text-xl">
             AG
           </div>
@@ -49,8 +49,8 @@ export function ForgotPassword() {
               </div>
             </div>
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">E-mail enviado!</h2>
-              <p className="text-[var(--muted-foreground)] mt-2">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">E-mail enviado!</h2>
+              <p className="text-sm sm:text-base text-[var(--muted-foreground)] mt-2 break-words">
                 Se o e-mail <strong>{email}</strong> estiver cadastrado, você receberá um link para redefinir sua senha em instantes.
               </p>
             </div>
@@ -63,9 +63,9 @@ export function ForgotPassword() {
           </div>
         ) : (
           <>
-            <div className="text-center mb-8">
-              <h1 className="text-2xl font-bold tracking-tight">Esqueci minha senha</h1>
-              <p className="text-[var(--muted-foreground)] mt-2">
+            <div className="text-center mb-6 sm:mb-8">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Esqueci minha senha</h1>
+              <p className="text-sm sm:text-base text-[var(--muted-foreground)] mt-2">
                 Digite seu e-mail abaixo e enviaremos um link para você redefinir sua senha.
               </p>
             </div>

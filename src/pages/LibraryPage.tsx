@@ -199,60 +199,60 @@ export function LibraryPage() {
   });
 
   return (
-    <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] pb-20 select-none">
+    <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] pb-24 sm:pb-20 select-none overflow-x-clip">
       {/* Banner / Header */}
-      <div className="relative py-16 md:py-24 bg-[#080c14] overflow-hidden border-b border-[#0d1527] flex flex-col items-center justify-center text-center">
+      <div className="relative py-10 sm:py-16 md:py-24 bg-[#080c14] overflow-hidden border-b border-[#0d1527] flex flex-col items-center justify-center text-center">
         {/* Ambient Blue glow sphere */}
         <div className="absolute w-[500px] h-[500px] bg-[var(--secondary)]/15 blur-[120px] rounded-full pointer-events-none -top-32 left-1/2 -translate-x-1/2" />
 
-        <div className="relative z-10 max-w-4xl px-6">
-          <span className="text-[10px] md:text-xs font-bold text-[var(--secondary)] tracking-[0.25em] uppercase font-mono mb-3 block animate-pulse flex items-center justify-center gap-2">
-            <FolderSymlink size={16} />
+        <div className="relative z-10 max-w-4xl px-4 sm:px-6">
+          <span className="text-[10px] md:text-xs font-bold text-[var(--secondary)] tracking-[0.2em] sm:tracking-[0.25em] uppercase font-mono mb-3 animate-pulse flex items-center justify-center gap-2">
+            <FolderSymlink size={16} className="shrink-0" />
             Acervo Exclusivo de Recursos
           </span>
-          <h1 className="text-2xl md:text-5xl font-black tracking-[0.15em] uppercase text-white drop-shadow-[0_0_20px_rgba(0,102,255,0.35)] leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-wider sm:tracking-[0.15em] uppercase text-white drop-shadow-[0_0_20px_rgba(0,102,255,0.35)] leading-tight">
             Biblioteca de Arquivos & Links
           </h1>
-          <p className="text-xs md:text-sm text-[var(--muted-foreground)] tracking-widest uppercase mt-4 max-w-2xl mx-auto leading-relaxed opacity-80 font-mono">
+          <p className="text-xs md:text-sm text-[var(--muted-foreground)] tracking-normal sm:tracking-widest uppercase mt-3 sm:mt-4 max-w-2xl mx-auto leading-relaxed opacity-80 font-mono">
             Acesse calculadoras, planilhas, modelos, direcionamentos e links essenciais para acelerar suas metas.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 mt-12 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 space-y-10 sm:space-y-12">
         
         {/* ======================================================== */}
         {/* FIXED CARDS: CALCULADORA & PLANILHA INTELIGENTE          */}
         {/* ======================================================== */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.6)] animate-pulse" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.6)] animate-pulse shrink-0" />
               Ferramentas Principais
             </h2>
-            <span className="text-xs font-mono text-cyan-400/80 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full uppercase tracking-widest flex items-center gap-1.5">
+            <span className="text-xs font-mono text-cyan-400/80 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full uppercase tracking-wider sm:tracking-widest flex items-center gap-1.5 w-fit">
               <Sparkles size={13} />
               Sistemas Internos
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Calculadora */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ y: -4 }}
-              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0c1424] via-[#09101f] to-[#0d1629] border border-cyan-500/30 hover:border-cyan-400 transition-all duration-500 p-6 shadow-xl shadow-cyan-500/5 hover:shadow-cyan-500/20 flex flex-col justify-between gap-6"
+              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0c1424] via-[#09101f] to-[#0d1629] border border-cyan-500/30 hover:border-cyan-400 transition-all duration-500 p-5 sm:p-6 shadow-xl shadow-cyan-500/5 hover:shadow-cyan-500/20 flex flex-col justify-between gap-5 sm:gap-6"
             >
               <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
 
-              <div className="flex items-start gap-5 z-10">
-                <div className="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/30 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-500">
-                  <Calculator className="w-7 h-7 text-cyan-300 drop-shadow-[0_0_12px_rgba(34,211,238,0.8)]" />
+              <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 z-10">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/30 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-500">
+                  <Calculator className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-300 drop-shadow-[0_0_12px_rgba(34,211,238,0.8)]" />
                 </div>
 
                 <div className="space-y-1 text-left">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-cyan-400 font-mono bg-cyan-500/10 px-2.5 py-0.5 rounded border border-cyan-500/20">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-cyan-400 font-mono bg-cyan-500/10 px-2.5 py-0.5 rounded border border-cyan-500/20 inline-block">
                     SISTEMA EXTERNO
                   </span>
                   <h3 className="text-lg md:text-xl font-black text-white group-hover:text-cyan-300 transition-colors tracking-tight">
@@ -264,15 +264,15 @@ export function LibraryPage() {
                 </div>
               </div>
 
-              <div className="z-10 pt-2">
+              <div className="z-10 pt-1 sm:pt-2">
                 <a
                   href="https://calculadora.samuelgaldinoads.com.br/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-[var(--secondary)] hover:from-cyan-400 hover:to-[var(--secondary)] text-white font-bold text-xs uppercase tracking-[0.15em] rounded-xl shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.01] transition-all duration-300 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-cyan-500 to-[var(--secondary)] hover:from-cyan-400 hover:to-[var(--secondary)] text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.01] transition-all duration-300 cursor-pointer"
                 >
                   <span>Acessar Calculadora</span>
-                  <ExternalLink size={15} />
+                  <ExternalLink size={15} className="shrink-0" />
                 </a>
               </div>
             </motion.div>
@@ -283,17 +283,17 @@ export function LibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ y: -4 }}
               transition={{ delay: 0.05 }}
-              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0c1424] via-[#09101f] to-[#0d1629] border border-[var(--secondary)]/40 hover:border-[var(--secondary)] transition-all duration-500 p-6 shadow-xl shadow-[var(--secondary)]/5 hover:shadow-[var(--secondary)]/20 flex flex-col justify-between gap-6"
+              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0c1424] via-[#09101f] to-[#0d1629] border border-[var(--secondary)]/40 hover:border-[var(--secondary)] transition-all duration-500 p-5 sm:p-6 shadow-xl shadow-[var(--secondary)]/5 hover:shadow-[var(--secondary)]/20 flex flex-col justify-between gap-5 sm:gap-6"
             >
               <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-[var(--secondary)]/15 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
 
-              <div className="flex items-start gap-5 z-10">
-                <div className="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-[var(--secondary)]/25 to-blue-700/40 border border-[var(--secondary)]/40 flex items-center justify-center text-[var(--secondary)] shadow-lg shadow-[var(--secondary)]/20 group-hover:scale-105 transition-transform duration-500">
-                  <Table className="w-7 h-7 text-white drop-shadow-[0_0_12px_var(--secondary)]" />
+              <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 z-10">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-[var(--secondary)]/25 to-blue-700/40 border border-[var(--secondary)]/40 flex items-center justify-center text-[var(--secondary)] shadow-lg shadow-[var(--secondary)]/20 group-hover:scale-105 transition-transform duration-500">
+                  <Table className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-[0_0_12px_var(--secondary)]" />
                 </div>
 
                 <div className="space-y-1 text-left">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[var(--secondary)] font-mono bg-[var(--secondary)]/10 px-2.5 py-0.5 rounded border border-[var(--secondary)]/20">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[var(--secondary)] font-mono bg-[var(--secondary)]/10 px-2.5 py-0.5 rounded border border-[var(--secondary)]/20 inline-block">
                     SISTEMA INTEGRADO
                   </span>
                   <h3 className="text-lg md:text-xl font-black text-white group-hover:text-[var(--secondary)] transition-colors tracking-tight">
@@ -305,13 +305,13 @@ export function LibraryPage() {
                 </div>
               </div>
 
-              <div className="z-10 pt-2">
+              <div className="z-10 pt-1 sm:pt-2">
                 <Link
                   to="/tracker"
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white font-bold text-xs uppercase tracking-[0.15em] rounded-xl shadow-lg shadow-[var(--secondary)]/25 hover:shadow-[var(--secondary)]/40 hover:scale-[1.01] transition-all duration-300 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-lg shadow-[var(--secondary)]/25 hover:shadow-[var(--secondary)]/40 hover:scale-[1.01] transition-all duration-300 cursor-pointer"
                 >
                   <span>Abrir Controle Comercial</span>
-                  <Table size={15} />
+                  <Table size={15} className="shrink-0" />
                 </Link>
               </div>
             </motion.div>
@@ -324,8 +324,8 @@ export function LibraryPage() {
         <div className="space-y-6 pt-4 border-t border-white/5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <h2 className="text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--secondary)] shadow-[0_0_10px_var(--secondary)] animate-pulse" />
+              <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--secondary)] shadow-[0_0_10px_var(--secondary)] animate-pulse shrink-0" />
                 Links e Arquivos Adicionais
               </h2>
               <p className="text-xs text-white/50 font-mono">
@@ -336,7 +336,7 @@ export function LibraryPage() {
             {user?.role === 'ADMIN' && (
               <button
                 onClick={handleOpenAddModal}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-[var(--secondary)]/20 transition-all hover:scale-[1.02] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-[var(--secondary)]/20 transition-all hover:scale-[1.02] cursor-pointer w-full md:w-auto"
               >
                 <Plus size={16} />
                 <span>Adicionar Novo Link</span>
@@ -345,7 +345,7 @@ export function LibraryPage() {
           </div>
 
           {/* Search and Category Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 bg-[#0e121a] p-3 rounded-xl border border-white/5">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 bg-[#0e121a] p-3 rounded-xl border border-white/5">
             <div className="relative w-full sm:w-72">
               <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
               <input
@@ -482,16 +482,16 @@ export function LibraryPage() {
       {/* ======================================================== */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#0e121a] border border-white/10 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative text-left"
+              className="bg-[#0e121a] border border-white/10 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative text-left my-4 max-h-[90vh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <LinkIcon className="text-[var(--secondary)]" size={20} />
+              <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5 sm:mb-6">
+                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <LinkIcon className="text-[var(--secondary)] shrink-0" size={20} />
                   {editingLink ? 'Editar Link da Biblioteca' : 'Adicionar Novo Link'}
                 </h3>
                 <button
@@ -506,7 +506,7 @@ export function LibraryPage() {
                 <div className={`p-3 rounded-xl mb-4 text-xs flex items-center gap-2 ${
                   feedback.type === 'success' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
                 }`}>
-                  {feedback.type === 'success' ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
+                  {feedback.type === 'success' ? <CheckCircle size={16} className="shrink-0" /> : <AlertCircle size={16} className="shrink-0" />}
                   <span>{feedback.text}</span>
                 </div>
               )}
@@ -570,7 +570,7 @@ export function LibraryPage() {
                   <label className="block text-xs font-mono uppercase text-white/70 mb-1">
                     Imagem de Capa (Opcional)
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="url"
                       placeholder="URL da imagem ou faça upload ao lado"
@@ -578,14 +578,14 @@ export function LibraryPage() {
                       onChange={e => setFormData(prev => ({ ...prev, image_url: e.target.value }))}
                       className="flex-1 bg-[#131924] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                     />
-                    <label className="cursor-pointer bg-white/10 hover:bg-white/20 text-white px-3 py-2.5 rounded-lg text-xs font-medium flex items-center justify-center whitespace-nowrap transition-colors">
+                    <label className="cursor-pointer bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-lg text-xs font-medium flex items-center justify-center whitespace-nowrap transition-colors">
                       {uploadingImage ? 'Enviando...' : 'Upload'}
                       <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} disabled={uploadingImage} />
                     </label>
                   </div>
                 </div>
 
-                <div className="pt-4 flex items-center justify-end gap-3 border-t border-white/10 mt-6">
+                <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-white/10 mt-6">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}

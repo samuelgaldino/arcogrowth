@@ -265,8 +265,8 @@ export function YouTubePlayer({ url, onComplete }: YouTubePlayerProps) {
       {/* Transparent Click Interceptor & Custom Play State Screen */}
       <div className="absolute inset-0 cursor-pointer flex items-center justify-center">
         {!isPlaying && isReady && (
-          <div className="p-5 rounded-full bg-black/60 text-white backdrop-blur-sm pointer-events-none transition-transform hover:scale-110">
-            <Play size={36} fill="white" className="ml-1" />
+          <div className="p-3.5 sm:p-5 rounded-full bg-black/60 text-white backdrop-blur-sm pointer-events-none transition-transform hover:scale-110">
+            <Play className="w-7 h-7 sm:w-9 sm:h-9 ml-0.5 sm:ml-1" fill="white" />
           </div>
         )}
       </div>
@@ -274,7 +274,7 @@ export function YouTubePlayer({ url, onComplete }: YouTubePlayerProps) {
       {/* Custom Floating Controls Dashboard */}
       <div 
         onClick={(e) => e.stopPropagation()} // Prevent clicking controls from toggling play
-        className={`absolute bottom-0 left-0 right-0 p-4 pt-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col gap-3 transition-opacity duration-300 ${
+        className={`absolute bottom-0 left-0 right-0 p-2.5 sm:p-4 pt-8 sm:pt-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col gap-2 sm:gap-3 transition-opacity duration-300 ${
           showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -294,23 +294,23 @@ export function YouTubePlayer({ url, onComplete }: YouTubePlayerProps) {
         </div>
 
         {/* Playback Controls Panel */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             {/* Play/Pause Button */}
             <button 
               onClick={handlePlayPause}
-              className="p-1.5 text-white hover:text-red-500 rounded-lg transition-colors focus:outline-none"
+              className="p-1.5 text-white hover:text-red-500 rounded-lg transition-colors focus:outline-none shrink-0"
             >
-              {isPlaying ? <Pause size={20} fill="white" /> : <Play size={20} fill="white" />}
+              {isPlaying ? <Pause size={18} className="sm:w-5 sm:h-5" fill="white" /> : <Play size={18} className="sm:w-5 sm:h-5" fill="white" />}
             </button>
 
             {/* Time Indicators */}
-            <div className="text-sm font-mono text-white/90">
+            <div className="text-xs sm:text-sm font-mono text-white/90 whitespace-nowrap">
               {formatTime(currentTime)} <span className="opacity-40">/</span> {formatTime(duration)}
             </div>
 
             {/* Volume Dashboard */}
-            <div className="flex items-center gap-2 group/volume ml-2">
+            <div className="flex items-center gap-2 group/volume sm:ml-2">
               <button 
                 onClick={handleToggleMute}
                 className="p-1 text-white hover:text-red-500 rounded-lg transition-colors focus:outline-none"
@@ -323,18 +323,18 @@ export function YouTubePlayer({ url, onComplete }: YouTubePlayerProps) {
                 max={100}
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
-                className="w-0 overflow-hidden group-hover/volume:w-20 focus:outline-none accent-white bg-white/20 h-1 rounded-lg appearance-none cursor-pointer transition-all duration-300"
+                className="hidden sm:block w-0 overflow-hidden group-hover/volume:w-20 focus:outline-none accent-white bg-white/20 h-1 rounded-lg appearance-none cursor-pointer transition-all duration-300"
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Fullscreen Button */}
             <button 
               onClick={handleFullscreen}
               className="p-1.5 text-white hover:text-red-500 rounded-lg transition-colors focus:outline-none"
             >
-              <Maximize size={20} />
+              <Maximize size={18} className="sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>

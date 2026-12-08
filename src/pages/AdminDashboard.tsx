@@ -40,48 +40,89 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">Painel Administrativo</h1>
-        <p className="text-[var(--muted-foreground)] mt-2">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Painel Administrativo</h1>
+        <p className="text-sm sm:text-base text-[var(--muted-foreground)] mt-2">
           Bem-vindo de volta, {user?.name}. Aqui você gerencia seus clientes e cursos.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 text-blue-500 rounded-lg">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <div className="p-4 sm:p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
+          <div className="p-3 bg-blue-500/10 text-blue-500 rounded-lg shrink-0">
             <Users size={24} />
           </div>
-          <div>
-            <h3 className="font-semibold text-sm text-[var(--muted-foreground)]">Total de Clientes</h3>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-xs sm:text-sm text-[var(--muted-foreground)]">Total de Clientes</h3>
             <p className="text-2xl font-bold">{stats.clients}</p>
           </div>
         </div>
-        <div className="p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-green-500/10 text-green-500 rounded-lg">
+        <div className="p-4 sm:p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
+          <div className="p-3 bg-green-500/10 text-green-500 rounded-lg shrink-0">
             <BookOpen size={24} />
           </div>
-          <div>
-            <h3 className="font-semibold text-sm text-[var(--muted-foreground)]">Cursos Ativos</h3>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-xs sm:text-sm text-[var(--muted-foreground)]">Cursos Ativos</h3>
             <p className="text-2xl font-bold">{stats.courses}</p>
           </div>
         </div>
-        <div className="p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-purple-500/10 text-purple-500 rounded-lg">
+        <div className="p-4 sm:p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
+          <div className="p-3 bg-purple-500/10 text-purple-500 rounded-lg shrink-0">
             <Activity size={24} />
           </div>
-          <div>
-            <h3 className="font-semibold text-sm text-[var(--muted-foreground)]">Acessos Hoje</h3>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-xs sm:text-sm text-[var(--muted-foreground)]">Acessos Hoje</h3>
             <p className="text-2xl font-bold">--</p>
           </div>
         </div>
       </div>
 
       <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-[var(--border)] flex items-center gap-3">
-          <Trophy className="text-yellow-500" size={24} />
-          <h2 className="text-xl font-semibold">Ranking de Alunos (Evolução)</h2>
+        <div className="p-4 sm:p-6 border-b border-[var(--border)] flex items-center gap-3">
+          <Trophy className="text-yellow-500 shrink-0" size={22} />
+          <h2 className="text-lg sm:text-xl font-semibold">Ranking de Alunos (Evolução)</h2>
         </div>
-        <div className="p-0">
+
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-[var(--border)]">
+          {ranking.map((student, index) => (
+            <div key={student.id} className="p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
+                  index === 0 ? 'bg-yellow-500/20 text-yellow-600' :
+                  index === 1 ? 'bg-gray-300/20 text-gray-500' :
+                  index === 2 ? 'bg-amber-700/20 text-amber-700' :
+                  'bg-[var(--muted)] text-[var(--muted-foreground)]'
+                }`}>
+                  {index + 1}º
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium truncate">{student.name}</p>
+                  <p className="text-xs text-[var(--muted-foreground)] truncate">{student.email}</p>
+                </div>
+                <span className="text-xs font-medium text-[var(--muted-foreground)] shrink-0">
+                  {student.completed}/{student.total} aulas
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 bg-[var(--muted)] rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="bg-[var(--secondary)] h-2 rounded-full" 
+                    style={{ width: `${student.progress}%` }}
+                  ></div>
+                </div>
+                <span className="text-xs font-semibold shrink-0">{student.progress}%</span>
+              </div>
+            </div>
+          ))}
+          {ranking.length === 0 && (
+            <div className="p-8 text-center text-sm text-[var(--muted-foreground)]">
+              Nenhum aluno encontrado ou sem progresso registrado.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>

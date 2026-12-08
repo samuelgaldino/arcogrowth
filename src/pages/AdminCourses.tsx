@@ -199,14 +199,14 @@ export function AdminCourses() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Cursos e Aulas</h1>
-          <p className="text-[var(--muted-foreground)] mt-1">Gerencie os cursos disponíveis na plataforma.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cursos e Aulas</h1>
+          <p className="text-sm sm:text-base text-[var(--muted-foreground)] mt-1">Gerencie os cursos disponíveis na plataforma.</p>
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}
-          className="flex items-center gap-2 px-4 py-2 bg-[var(--secondary)] text-white rounded-md font-medium hover:bg-[var(--secondary)]/90 transition-colors shadow-md shadow-[var(--secondary)]/20 slide-glow relative self-start md:self-auto"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 bg-[var(--secondary)] text-white rounded-md font-medium hover:bg-[var(--secondary)]/90 transition-colors shadow-md shadow-[var(--secondary)]/20 slide-glow relative w-full sm:w-auto"
         >
           <Plus size={20} />
           Novo Curso
@@ -214,8 +214,8 @@ export function AdminCourses() {
       </div>
 
       {isAdding && (
-        <div className="p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm">
-          <h2 className="text-xl font-semibold mb-4">Cadastrar Novo Curso</h2>
+        <div className="p-4 sm:p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm">
+          <h2 className="text-lg sm:text-xl font-semibold mb-4">Cadastrar Novo Curso</h2>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
               <label className="block text-sm font-medium mb-1">Título do Curso</label>
@@ -223,7 +223,7 @@ export function AdminCourses() {
                 type="text" 
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)]"
+                className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm"
                 required
               />
             </div>
@@ -232,14 +232,14 @@ export function AdminCourses() {
               <textarea 
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] h-24"
+                className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] h-24 text-sm"
                 required
               />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Imagem de Capa</label>
-              <div className="flex items-center gap-4">
-                <div className="relative w-32 h-20 rounded-lg overflow-hidden border-2 border-dashed border-[var(--border)] bg-[var(--muted)] flex items-center justify-center group shrink-0">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="relative w-36 h-24 sm:w-32 sm:h-20 rounded-lg overflow-hidden border-2 border-dashed border-[var(--border)] bg-[var(--muted)] flex items-center justify-center group shrink-0">
                   {(preview || imageUrl) ? (
                     <img 
                       src={preview || imageUrl} 
@@ -256,25 +256,32 @@ export function AdminCourses() {
                     </label>
                   </div>
                 </div>
-                <div className="flex-1">
-                  <p className="text-xs text-[var(--muted-foreground)] mb-2">
+                <div className="flex-1 w-full space-y-2">
+                  <p className="text-xs text-[var(--muted-foreground)]">
                     Faça o upload de uma imagem (JPG, PNG) de até 5MB ou cole a URL abaixo.
                   </p>
-                  <input 
-                    type="url" 
-                    value={imageUrl}
-                    onChange={e => { setImageUrl(e.target.value); setFile(null); setPreview(null); }}
-                    className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm"
-                    placeholder="Ou cole a URL da imagem aqui"
-                  />
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <label className="cursor-pointer px-3 py-2 sm:py-1.5 bg-[var(--muted)] border border-[var(--border)] text-xs font-semibold rounded-md hover:bg-[var(--border)] transition-colors flex items-center justify-center gap-1.5 shrink-0">
+                      <Upload size={14} />
+                      Fazer Upload
+                      <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                    </label>
+                    <input 
+                      type="url" 
+                      value={imageUrl}
+                      onChange={e => { setImageUrl(e.target.value); setFile(null); setPreview(null); }}
+                      className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm"
+                      placeholder="Ou cole a URL da imagem aqui"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-3 pt-4">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 pt-4">
               <button 
                 type="button" 
                 onClick={() => { setIsAdding(false); setFile(null); setPreview(null); }}
-                className="px-4 py-2 border border-[var(--border)] rounded-md font-medium hover:bg-[var(--muted)]"
+                className="px-4 py-2 border border-[var(--border)] rounded-md font-medium hover:bg-[var(--muted)] text-sm"
                 disabled={uploading}
               >
                 Cancelar
@@ -282,7 +289,7 @@ export function AdminCourses() {
               <button 
                 type="submit"
                 disabled={uploading}
-                className="px-4 py-2 bg-[var(--secondary)] text-white rounded-md font-medium disabled:opacity-50"
+                className="px-4 py-2 bg-[var(--secondary)] text-white rounded-md font-medium disabled:opacity-50 text-sm"
               >
                 {uploading ? 'Salvando...' : 'Salvar Curso'}
               </button>
@@ -377,7 +384,7 @@ export function AdminCourses() {
       {/* Modern Modal for Editing Course Details and Cover Image */}
       {editingCourse && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] max-w-lg w-full p-6 shadow-2xl relative my-8 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] max-w-lg w-full p-5 sm:p-6 shadow-2xl relative my-4 sm:my-8 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
             <button 
               onClick={() => { setEditingCourse(null); setEditFile(null); setEditPreview(null); }}
               className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
@@ -386,19 +393,19 @@ export function AdminCourses() {
               <X size={20} />
             </button>
             
-            <h2 className="text-xl font-bold mb-1">Editar Curso</h2>
-            <p className="text-xs text-[var(--muted-foreground)] mb-6">
+            <h2 className="text-lg sm:text-xl font-bold mb-1 pr-8">Editar Curso</h2>
+            <p className="text-xs text-[var(--muted-foreground)] mb-5 sm:mb-6">
               Altere o título, descrição ou a imagem de capa deste curso.
             </p>
             
-            <form onSubmit={handleUpdate} className="space-y-5">
+            <form onSubmit={handleUpdate} className="space-y-4 sm:space-y-5">
               <div>
                 <label className="block text-sm font-semibold mb-1.5">Título do Curso</label>
                 <input 
                   type="text" 
                   value={editTitle}
                   onChange={e => setEditTitle(e.target.value)}
-                  className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] focus:outline-none focus:ring-2 focus:ring-[var(--secondary)]/50 transition-all"
+                  className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--secondary)]/50 transition-all"
                   required
                 />
               </div>
@@ -408,14 +415,14 @@ export function AdminCourses() {
                 <textarea 
                   value={editDescription}
                   onChange={e => setEditDescription(e.target.value)}
-                  className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] h-28 focus:outline-none focus:ring-2 focus:ring-[var(--secondary)]/50 transition-all resize-none"
+                  className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] h-28 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--secondary)]/50 transition-all resize-none"
                   required
                 />
               </div>
               
               <div>
                 <label className="block text-sm font-semibold mb-1.5">Imagem de Capa (Atual ou Nova)</label>
-                <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-[var(--muted)]/30 p-4 rounded-lg border border-[var(--border)]">
+                <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-[var(--muted)]/30 p-3.5 sm:p-4 rounded-lg border border-[var(--border)]">
                   <div className="relative w-36 h-24 rounded-lg overflow-hidden border-2 border-dashed border-[var(--border)] bg-[var(--muted)] flex items-center justify-center group shrink-0">
                     {(editPreview || editImageUrl) ? (
                       <img 
@@ -438,8 +445,8 @@ export function AdminCourses() {
                     <label className="block text-xs font-medium text-[var(--muted-foreground)]">
                       Faça upload de uma nova imagem (JPG, PNG) de até 5MB ou cole uma URL abaixo:
                     </label>
-                    <div className="flex gap-2">
-                      <label className="cursor-pointer px-3 py-1.5 bg-[var(--muted)] border border-[var(--border)] text-xs font-semibold rounded-md hover:bg-[var(--border)] transition-colors flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <label className="cursor-pointer px-3 py-2 sm:py-1.5 bg-[var(--muted)] border border-[var(--border)] text-xs font-semibold rounded-md hover:bg-[var(--border)] transition-colors flex items-center justify-center gap-1.5 shrink-0">
                         <Upload size={14} />
                         Upload
                         <input type="file" accept="image/*" className="hidden" onChange={handleEditFileChange} />
@@ -448,7 +455,7 @@ export function AdminCourses() {
                         type="url" 
                         value={editImageUrl}
                         onChange={e => { setEditImageUrl(e.target.value); setEditFile(null); setEditPreview(null); }}
-                        className="w-full px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-1 focus:ring-[var(--secondary)]"
+                        className="w-full px-3 py-2 sm:py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-1 focus:ring-[var(--secondary)]"
                         placeholder="https://exemplo.com/imagem.jpg"
                       />
                     </div>
@@ -456,7 +463,7 @@ export function AdminCourses() {
                 </div>
               </div>
               
-              <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border)]">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 pt-3 border-t border-[var(--border)]">
                 <button 
                   type="button" 
                   onClick={() => { setEditingCourse(null); setEditFile(null); setEditPreview(null); }}

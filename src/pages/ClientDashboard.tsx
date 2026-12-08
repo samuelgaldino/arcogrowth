@@ -380,11 +380,11 @@ export function ClientDashboard() {
   }
 
   return (
-    <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] pb-20 select-none">
+    <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] pb-24 sm:pb-20 select-none overflow-x-clip">
       {activeCourse ? (
         <>
           {/* Static Clickable Hero Banner Image */}
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 md:pt-8">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 md:pt-8">
             {(() => {
               const desktopImg = bannerSettings.url || activeCourse?.image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=80';
               const mobileImg = bannerSettings.mobileUrl || desktopImg;
@@ -441,23 +441,23 @@ export function ClientDashboard() {
             })()}
           </div>
 
-          <div className="max-w-7xl mx-auto px-6 mt-16 space-y-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 sm:mt-14 md:mt-16 space-y-10 sm:space-y-16">
             
             {/* Active Course Modules */}
-            <div className="space-y-6">
-              <h2 className="text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--secondary)] shadow-[0_0_10px_var(--secondary)] animate-pulse" />
+            <div className="space-y-5 sm:space-y-6">
+              <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--secondary)] shadow-[0_0_10px_var(--secondary)] animate-pulse shrink-0" />
                 Módulos do Curso
               </h2>
 
               {loadingDetail ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                   {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="h-[280px] bg-[#0e121a] rounded-xl border border-white/5 animate-pulse" />
+                    <div key={i} className="h-[210px] sm:h-[250px] lg:h-[280px] bg-[#0e121a] rounded-xl border border-white/5 animate-pulse" />
                   ))}
                 </div>
               ) : activeCourseDetail && activeCourseDetail.modules && activeCourseDetail.modules.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                   {activeCourseDetail.modules.map((mod, index) => {
                     const mImage = mod.image_url || getModuleImage(mod.title, index);
                     const isHighlighted = index === 0;
@@ -470,12 +470,11 @@ export function ClientDashboard() {
                         transition={{ duration: 0.4, delay: index * 0.05 }}
                         whileHover={{ y: -6 }}
                         onClick={() => handleModuleClick(mod)}
-                        className={`group cursor-pointer relative rounded-xl flex flex-col justify-end p-5 bg-[#0e121a] overflow-hidden border transition-all duration-300 ${
+                        className={`group cursor-pointer relative rounded-xl flex flex-col justify-end p-4 sm:p-5 h-[210px] sm:h-[250px] lg:h-[280px] bg-[#0e121a] overflow-hidden border transition-all duration-300 ${
                           isHighlighted 
                             ? 'border-[var(--secondary)]/40 shadow-lg shadow-[var(--secondary)]/5' 
                             : 'border-white/5 hover:border-white/15'
                         }`}
-                        style={{ height: '280px' }}
                       >
                         {mImage ? (
                           <>
@@ -527,10 +526,10 @@ export function ClientDashboard() {
             {/* ======================================================== */}
             {/* DEDICATED LINKS IMPORTANTES SECTION                      */}
             {/* ======================================================== */}
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl md:text-2xl font-black tracking-wider text-white uppercase font-sans flex items-center gap-2.5">
-                  <FolderSymlink className="text-[var(--secondary)]" size={24} />
+            <div className="space-y-5 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="text-lg sm:text-xl md:text-2xl font-black tracking-wider text-white uppercase font-sans flex items-center gap-2.5">
+                  <FolderSymlink className="text-[var(--secondary)] shrink-0" size={22} />
                   Links Importantes & Ferramentas
                 </h2>
                 <span className="text-xs font-mono text-[var(--muted-foreground)] uppercase hidden sm:block">
@@ -538,7 +537,7 @@ export function ClientDashboard() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {dashboardLinks.filter(link => link.enabled && link.url !== '/checklist').map(link => {
                   const theme = getLinkThemeClasses(link.color_theme);
                   const isExternal = link.url.startsWith('http://') || link.url.startsWith('https://');
@@ -554,10 +553,10 @@ export function ClientDashboard() {
                           navigate(link.url);
                         }
                       }}
-                      className={`group cursor-pointer relative rounded-2xl overflow-hidden bg-[#0e121a] border ${theme.cardBorder} p-6 flex flex-col justify-between space-y-4 transition-all duration-300 min-h-[200px]`}
+                      className={`group cursor-pointer relative rounded-2xl overflow-hidden bg-[#0e121a] border ${theme.cardBorder} p-5 sm:p-6 flex flex-col justify-between space-y-4 transition-all duration-300 min-h-[180px] sm:min-h-[200px]`}
                     >
                       {link.image_url && (
-                        <div className="aspect-video w-full rounded-xl overflow-hidden bg-black/40 border border-white/10 -mt-1 -mx-1 mb-2">
+                        <div className="aspect-video w-full rounded-xl overflow-hidden bg-black/40 border border-white/10 mb-1">
                           <OptimizedImage 
                             src={link.image_url} 
                             alt={link.title} 
@@ -570,16 +569,16 @@ export function ClientDashboard() {
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between">
-                        <div className={`w-12 h-12 rounded-xl ${theme.iconBox} border flex items-center justify-center shrink-0`}>
-                          {renderLinkIcon(link.icon, 24)}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl ${theme.iconBox} border flex items-center justify-center shrink-0`}>
+                          {renderLinkIcon(link.icon, 22)}
                         </div>
-                        <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border ${theme.badge}`}>
+                        <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border truncate ${theme.badge}`}>
                           {link.category || 'FERRAMENTA'}
                         </span>
                       </div>
 
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0">
                         <h3 className={`font-extrabold text-white text-base ${theme.textHover} transition-colors`}>
                           {link.title}
                         </h3>
@@ -602,9 +601,9 @@ export function ClientDashboard() {
 
             {/* Continue Watching Section */}
             {continueInfo && (
-              <div className="space-y-6">
-                <h2 className="text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse" />
+              <div className="space-y-5 sm:space-y-6">
+                <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse shrink-0" />
                   Continuar Assistindo
                 </h2>
                 
@@ -613,9 +612,9 @@ export function ClientDashboard() {
                   animate={{ opacity: 1, scale: 1 }}
                   whileHover={{ y: -4 }}
                   onClick={() => handleStartLesson(continueInfo.lesson, activeCourse.id)}
-                  className="group cursor-pointer w-full max-w-xl relative rounded-xl overflow-hidden bg-[#0e121a] border border-white/5 hover:border-[var(--secondary)]/30 transition-all duration-300 p-4 flex gap-4"
+                  className="group cursor-pointer w-full max-w-xl relative rounded-xl overflow-hidden bg-[#0e121a] border border-white/5 hover:border-[var(--secondary)]/30 transition-all duration-300 p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4"
                 >
-                  <div className="w-32 shrink-0 aspect-[16/10] bg-[#1a2333] rounded-lg overflow-hidden relative">
+                  <div className="w-24 sm:w-32 shrink-0 aspect-[16/10] bg-[#1a2333] rounded-lg overflow-hidden relative">
                     <OptimizedImage
                       src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=300&q=80"
                       alt="Continuar"
@@ -632,7 +631,7 @@ export function ClientDashboard() {
                     </div>
                   </div>
                   
-                  <div className="flex flex-col justify-center text-left space-y-1">
+                  <div className="flex flex-col justify-center text-left space-y-1 min-w-0 flex-1">
                     <span className="text-[10px] font-bold text-[var(--secondary)] tracking-widest uppercase font-mono">RETOMAR AULA</span>
                     <h4 className="font-bold text-white text-sm line-clamp-1 group-hover:text-[var(--secondary)] transition-colors">
                       {continueInfo.lesson.title}
@@ -649,13 +648,13 @@ export function ClientDashboard() {
 
             {/* Other Courses Section */}
             {otherCourses.length > 0 && (
-              <div className="space-y-6">
-                <h2 className="text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)] animate-pulse" />
+              <div className="space-y-5 sm:space-y-6">
+                <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)] animate-pulse shrink-0" />
                   Ver Outros Cursos
                 </h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-8">
                   {otherCourses.map((other, index) => (
                     <motion.div
                       key={other.id}
@@ -735,19 +734,19 @@ export function ClientDashboard() {
       )}
 
       {/* Signature & copyright requested by user */}
-      <div className="mt-24 pt-8 border-t border-white/5 text-center flex items-center justify-center gap-1.5 opacity-40 text-[11px] tracking-widest font-mono select-none text-white/40">
+      <div className="mt-16 sm:mt-24 pt-8 px-4 border-t border-white/5 text-center flex items-center justify-center gap-1.5 opacity-40 text-[11px] tracking-widest font-mono select-none text-white/40">
         <span>© 2026 Samuel Galdino. Todos os direitos reservados.</span>
       </div>
 
       {/* Locked Course Modal */}
       <AnimatePresence>
         {lockedCourse && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-[#0e121a] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-white/10"
+              className="bg-[#0e121a] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-white/10 my-4 max-h-[90vh] overflow-y-auto"
             >
               <div className="p-6 text-center">
                 <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/5 text-white/50 text-xl">

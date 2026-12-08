@@ -459,21 +459,21 @@ export function ClientCourse() {
   if (!course) return null;
 
   return (
-    <div className="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+    <div className="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] pb-20 lg:pb-0">
       {/* Área Principal (Vídeo e Conteúdo) */}
-      <div className="flex-1 flex flex-col border-r border-[var(--border)]">
+      <div className="flex-1 min-w-0 flex flex-col lg:border-r border-[var(--border)]">
         {/* Header do Curso */}
-        <div className="p-4 md:p-6 border-b border-[var(--border)] flex items-center gap-4">
+        <div className="p-3.5 sm:p-4 md:p-6 border-b border-[var(--border)] flex items-center gap-3 sm:gap-4">
           <Link 
             to="/dashboard" 
-            className="p-2 hover:bg-[var(--muted)] rounded-full transition-colors cursor-pointer"
+            className="p-2 -ml-1 sm:ml-0 hover:bg-[var(--muted)] rounded-full transition-colors cursor-pointer shrink-0"
             title="Voltar para o Painel"
           >
             <ChevronLeft size={24} />
           </Link>
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold">{course.title}</h1>
-            <p className="text-sm text-[var(--muted-foreground)]">{activeLesson?.title}</p>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold truncate">{course.title}</h1>
+            <p className="text-xs sm:text-sm text-[var(--muted-foreground)] truncate">{activeLesson?.title}</p>
           </div>
         </div>
 
@@ -507,14 +507,14 @@ export function ClientCourse() {
         </div>
 
         {/* Conteúdo da Aula (Texto/Downloads) */}
-        <div className="p-6 md:p-10 max-w-4xl mx-auto w-full flex-1">
+        <div className="p-4 sm:p-6 md:p-10 max-w-4xl mx-auto w-full flex-1">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <h2 className="text-3xl font-bold">{activeLesson?.title}</h2>
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold break-words">{activeLesson?.title}</h2>
             
             <button 
               onClick={toggleCompletion}
               disabled={isToggling}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-full font-medium transition-colors whitespace-nowrap disabled:opacity-50 w-full sm:w-auto text-sm ${
                 activeLesson?.is_completed 
                   ? 'bg-green-500/10 text-green-600 hover:bg-green-500/20' 
                   : 'bg-[var(--muted)] hover:bg-[var(--border)] text-[var(--muted-foreground)]'
@@ -525,21 +525,21 @@ export function ClientCourse() {
             </button>
           </div>
           
-          <div className="prose prose-slate dark:prose-invert max-w-none">
+          <div className="prose prose-slate dark:prose-invert max-w-none break-words">
             {activeLesson?.content ? (
-              <div className="text-[var(--muted-foreground)] leading-relaxed whitespace-pre-wrap">
+              <div className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed whitespace-pre-wrap">
                 {renderTextWithLinks(activeLesson.content)}
               </div>
             ) : (
-              <p className="text-[var(--muted-foreground)] italic">Nenhum material de apoio para esta aula.</p>
+              <p className="text-[var(--muted-foreground)] italic text-sm sm:text-base">Nenhum material de apoio para esta aula.</p>
             )}
           </div>
 
           {/* Área de Downloads */}
           {activeLesson?.file_url && (
-            <div className="mt-12 pt-8 border-t border-[var(--border)]">
-              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <FileText size={20} className="text-[var(--secondary)]" />
+            <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-[var(--border)]">
+              <h3 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
+                <FileText size={20} className="text-[var(--secondary)] shrink-0" />
                 Materiais Complementares
               </h3>
               <div className="flex flex-col gap-3">
@@ -547,29 +547,29 @@ export function ClientCourse() {
                   href={activeLesson.file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--secondary)] transition-colors text-left"
+                  className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--secondary)] transition-colors text-left"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-500/10 text-blue-500 rounded-lg">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2 bg-blue-500/10 text-blue-500 rounded-lg shrink-0">
                       <FileText size={20} />
                     </div>
-                    <div>
-                      <p className="font-medium">Material de Apoio</p>
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm sm:text-base truncate">Material de Apoio</p>
                       <p className="text-xs text-[var(--muted-foreground)]">Clique para acessar</p>
                     </div>
                   </div>
-                  <span className="text-sm font-medium text-[var(--secondary)]">Acessar</span>
+                  <span className="text-xs sm:text-sm font-medium text-[var(--secondary)] shrink-0">Acessar</span>
                 </a>
               </div>
             </div>
           )}
 
           {/* Avaliação da Aula */}
-          <div className="mt-12 pt-8 border-t border-[var(--border)]">
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-[var(--border)]">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
               <div className="space-y-1">
-                <h3 className="text-lg font-bold flex items-center gap-2">
-                  <Star size={20} className="text-amber-500" />
+                <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
+                  <Star size={20} className="text-amber-500 shrink-0" />
                   O que achou desta aula?
                 </h3>
                 <p className="text-xs md:text-sm text-[var(--muted-foreground)]">
@@ -578,7 +578,7 @@ export function ClientCourse() {
                     : 'Deixe sua classificação para nos ajudar a melhorar o conteúdo.'}
                 </p>
               </div>
-              <div className="flex items-center gap-2 bg-[var(--background)] px-4 py-3 rounded-xl border border-[var(--border)] w-fit self-start md:self-auto shadow-sm">
+              <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 bg-[var(--background)] px-4 py-3 rounded-xl border border-[var(--border)] w-full sm:w-fit self-start md:self-auto shadow-sm">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mr-2 select-none">Estrelas:</span>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => {
@@ -607,13 +607,13 @@ export function ClientCourse() {
           </div>
 
           {/* Seção de Comentários */}
-          <div className="mt-12 pt-8 border-t border-[var(--border)] space-y-6">
-            <h3 className="text-xl font-bold flex items-center gap-2 text-[var(--foreground)]">
-              <MessageSquare size={22} className="text-[var(--secondary)]" />
+          <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-[var(--border)] space-y-6">
+            <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2 text-[var(--foreground)]">
+              <MessageSquare size={22} className="text-[var(--secondary)] shrink-0" />
               Comentários e Dúvidas ({comments.length})
             </h3>
 
-            <form onSubmit={submitComment} className="flex gap-3">
+            <form onSubmit={submitComment} className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
               <input
                 type="text"
                 value={newComment}
@@ -625,16 +625,16 @@ export function ClientCourse() {
               <button
                 type="submit"
                 disabled={submittingComment || !newComment.trim()}
-                className="bg-[var(--secondary)] text-white hover:bg-[var(--secondary)]/90 font-medium px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-40"
+                className="bg-[var(--secondary)] text-white hover:bg-[var(--secondary)]/90 font-medium px-5 py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-40 w-full sm:w-auto shrink-0"
               >
                 {submittingComment ? '...' : <Send size={16} />}
                 <span>Enviar</span>
               </button>
             </form>
 
-            <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1 sm:pr-2 custom-scrollbar">
               {comments.filter(c => !c.parent_id).length === 0 ? (
-                <div className="p-8 text-center bg-[var(--card)]/40 border border-dashed border-[var(--border)] rounded-2xl">
+                <div className="p-6 sm:p-8 text-center bg-[var(--card)]/40 border border-dashed border-[var(--border)] rounded-2xl">
                   <p className="text-sm text-[var(--muted-foreground)] italic">Seja o primeiro a comentar sobre esta aula!</p>
                 </div>
               ) : (
@@ -645,18 +645,18 @@ export function ClientCourse() {
                       key={comment.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="p-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl space-y-3 relative group hover:border-[var(--secondary)]/25 transition-all"
+                      className="p-3.5 sm:p-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl space-y-3 relative group hover:border-[var(--secondary)]/25 transition-all"
                     >
                       <div className="flex items-center justify-between gap-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-[var(--secondary)]/10 border border-[var(--secondary)]/20 flex items-center justify-center text-[var(--secondary)] font-bold text-xs uppercase shadow-inner select-none">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-full bg-[var(--secondary)]/10 border border-[var(--secondary)]/20 flex items-center justify-center text-[var(--secondary)] font-bold text-xs uppercase shadow-inner select-none shrink-0">
                             {comment.user_name ? comment.user_name[0] : 'U'}
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <p className="font-semibold text-sm text-[var(--foreground)]">{comment.user_name || 'Aluno'}</p>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-semibold text-sm text-[var(--foreground)] truncate">{comment.user_name || 'Aluno'}</p>
                               {comment.user_role === 'ADMIN' && (
-                                <span className="bg-[var(--secondary)]/10 text-[var(--secondary)] text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Suporte</span>
+                                <span className="bg-[var(--secondary)]/10 text-[var(--secondary)] text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">Suporte</span>
                               )}
                             </div>
                             <p className="text-[10px] text-[var(--muted-foreground)]">
@@ -672,11 +672,11 @@ export function ClientCourse() {
                         </div>
                       </div>
                       
-                      <p className="text-sm text-[var(--muted-foreground)] leading-relaxed pl-10 whitespace-pre-wrap select-text">
+                      <p className="text-sm text-[var(--muted-foreground)] leading-relaxed pl-0 sm:pl-10 whitespace-pre-wrap break-words select-text">
                         {comment.content}
                       </p>
 
-                      <div className="flex items-center pl-10 pt-1 border-t border-[var(--border)]/30">
+                      <div className="flex items-center pl-0 sm:pl-10 pt-2 border-t border-[var(--border)]/30">
                         {/* Botão de curtir comentário principal */}
                         <button
                           onClick={() => toggleLikeComment(comment.id)}
@@ -709,7 +709,7 @@ export function ClientCourse() {
 
                       {/* Formulário de resposta inline */}
                       {replyingToId === comment.id && (
-                        <form onSubmit={(e) => submitReply(e, comment.id)} className="flex gap-2 pl-10 mt-2 bg-[var(--muted)]/20 p-3 rounded-xl border border-[var(--border)]/50">
+                        <form onSubmit={(e) => submitReply(e, comment.id)} className="flex flex-col sm:flex-row gap-2 sm:pl-10 mt-2 bg-[var(--muted)]/20 p-3 rounded-xl border border-[var(--border)]/50">
                           <input
                             type="text"
                             value={replyContent}
@@ -719,7 +719,7 @@ export function ClientCourse() {
                             disabled={submittingReply}
                             autoFocus
                           />
-                          <div className="flex gap-1.5 shrink-0">
+                          <div className="flex gap-1.5 justify-end shrink-0">
                             <button
                               type="button"
                               onClick={() => setReplyingToId(null)}
@@ -741,19 +741,19 @@ export function ClientCourse() {
 
                       {/* Lista de respostas aninhadas */}
                       {repliesForComment.length > 0 && (
-                        <div className="pl-10 md:pl-12 mt-3 space-y-3 border-l-2 border-[var(--border)]/60 ml-4">
+                        <div className="pl-3 sm:pl-10 md:pl-12 mt-3 space-y-3 border-l-2 border-[var(--border)]/60 ml-1 sm:ml-4">
                           {repliesForComment.map((reply) => (
                             <div key={reply.id} className="p-3 bg-[var(--muted)]/40 border border-[var(--border)]/50 rounded-xl space-y-2 relative">
                               <div className="flex items-center justify-between gap-2.5">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-6 h-6 rounded-full bg-[var(--secondary)]/15 border border-[var(--secondary)]/30 flex items-center justify-center text-[var(--secondary)] font-bold text-[10px] uppercase shadow-inner select-none">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <div className="w-6 h-6 rounded-full bg-[var(--secondary)]/15 border border-[var(--secondary)]/30 flex items-center justify-center text-[var(--secondary)] font-bold text-[10px] uppercase shadow-inner select-none shrink-0">
                                     {reply.user_name ? reply.user_name[0] : 'U'}
                                   </div>
-                                  <div>
-                                    <div className="flex items-center gap-1.5">
-                                      <p className="font-semibold text-xs text-[var(--foreground)]">{reply.user_name || 'Aluno'}</p>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <p className="font-semibold text-xs text-[var(--foreground)] truncate">{reply.user_name || 'Aluno'}</p>
                                       {reply.user_role === 'ADMIN' && (
-                                        <span className="bg-[var(--secondary)]/10 text-[var(--secondary)] text-[9px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider">Suporte</span>
+                                        <span className="bg-[var(--secondary)]/10 text-[var(--secondary)] text-[9px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider shrink-0">Suporte</span>
                                       )}
                                     </div>
                                     <p className="text-[9px] text-[var(--muted-foreground)]">
@@ -769,11 +769,11 @@ export function ClientCourse() {
                                 </div>
                               </div>
                               
-                              <p className="text-xs text-[var(--muted-foreground)] leading-relaxed pl-8 whitespace-pre-wrap select-text">
+                              <p className="text-xs text-[var(--muted-foreground)] leading-relaxed pl-0 sm:pl-8 whitespace-pre-wrap break-words select-text">
                                 {reply.content}
                               </p>
                               
-                              <div className="flex items-center pl-8 pt-1">
+                              <div className="flex items-center pl-0 sm:pl-8 pt-1">
                                 <button
                                   onClick={() => toggleLikeComment(reply.id)}
                                   className={`flex items-center gap-1 text-[10px] font-semibold cursor-pointer transition-colors ${
@@ -800,8 +800,8 @@ export function ClientCourse() {
       </div>
 
       {/* Sidebar de Módulos (Playlist) */}
-      <div className="w-full lg:w-96 bg-[var(--card)] flex flex-col h-auto lg:h-[calc(100vh-4rem)] lg:sticky lg:top-16 overflow-y-auto">
-        <div className="p-6 border-b border-[var(--border)]">
+      <div className="w-full lg:w-96 bg-[var(--card)] flex flex-col h-auto lg:h-[calc(100vh-4rem)] lg:sticky lg:top-16 overflow-y-auto border-t lg:border-t-0 border-[var(--border)]">
+        <div className="p-4 sm:p-6 border-b border-[var(--border)]">
           <h3 className="font-bold text-lg">Conteúdo do Curso</h3>
           
           <div className="mt-4">
@@ -870,10 +870,10 @@ export function ClientCourse() {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-6 right-6 z-50 bg-[var(--card)] border border-green-500/30 text-[var(--foreground)] px-5 py-3 rounded-xl shadow-xl flex items-center gap-2.5"
+            className="fixed bottom-20 sm:bottom-24 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-[var(--card)] border border-green-500/30 text-[var(--foreground)] px-4 sm:px-5 py-3 rounded-xl shadow-xl flex items-center gap-2.5"
             id="toast-auto-complete"
           >
-            <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0" />
             <span className="text-sm font-medium">{toastMessage}</span>
           </motion.div>
         )}
@@ -886,7 +886,7 @@ export function ClientCourse() {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-6 right-6 z-50 bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xs w-80 p-5 shadow-2xl space-y-4"
+            className="fixed bottom-20 sm:bottom-24 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-[var(--card)] border border-[var(--border)] rounded-2xl sm:max-w-xs sm:w-80 p-5 shadow-2xl space-y-4"
             id="toast-rating-prompt"
           >
             <button

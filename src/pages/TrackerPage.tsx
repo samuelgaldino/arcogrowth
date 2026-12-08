@@ -437,7 +437,7 @@ export function TrackerPage() {
   };
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-4 py-6 text-white sm:px-6 sm:py-8 lg:space-y-8 lg:px-8 lg:pb-16">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 overflow-x-clip px-4 py-6 pb-24 text-white sm:px-6 sm:py-8 lg:space-y-8 lg:px-8 lg:pb-16">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMsg && (
@@ -445,35 +445,35 @@ export function TrackerPage() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-xl shadow-2xl backdrop-blur-md border flex items-center gap-3 text-sm font-semibold ${
+            className={`fixed top-20 lg:top-6 left-4 right-4 sm:left-auto sm:right-6 z-50 px-4 sm:px-5 py-3 rounded-xl shadow-2xl backdrop-blur-md border flex items-center gap-3 text-xs sm:text-sm font-semibold ${
               toastMsg.type === 'success' 
                 ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/40 shadow-emerald-950/50' 
                 : 'bg-red-950/90 text-red-300 border-red-500/40 shadow-red-950/50'
             }`}
           >
-            {toastMsg.type === 'success' ? <CheckCircle2 size={18} /> : <X size={18} />}
-            <span>{toastMsg.text}</span>
+            {toastMsg.type === 'success' ? <CheckCircle2 size={18} className="shrink-0" /> : <X size={18} className="shrink-0" />}
+            <span className="min-w-0 break-words">{toastMsg.text}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* TOP HEADER & MONTH SELECTOR */}
-      <div className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#0E121A]/80 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
-        <div>
-          <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-4 sm:gap-5 rounded-2xl border border-white/10 bg-[#0E121A]/80 p-4 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-start sm:items-center gap-3">
             <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#F59E0B] shadow-[0_0_15px_rgba(245,158,11,0.15)]">
               <Briefcase size={22} />
             </div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-2.5">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-2 sm:gap-2.5">
                 Controle Comercial
                 {isAdminView && (
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                  <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
                     Visão Gestor
                   </span>
                 )}
               </h1>
-              <p className="text-xs md:text-sm text-white/50">
+              <p className="text-xs md:text-sm text-white/50 mt-0.5">
                 {isAdminView 
                   ? 'Acompanhamento consolidado de metas e funil comercial de todos os empresários' 
                   : 'Acompanhe sua meta mensal e registre seus leads, reuniões e vendas de consórcio.'}
@@ -483,25 +483,25 @@ export function TrackerPage() {
         </div>
 
         {/* Month Selector Bar */}
-        <div className="flex max-w-full flex-wrap items-center gap-1 self-start rounded-xl border border-white/10 bg-black/20 p-1.5 xl:shrink-0">
+        <div className="flex w-full sm:w-auto max-w-full flex-wrap items-center justify-between gap-1 rounded-xl border border-white/10 bg-black/20 p-1.5 xl:shrink-0">
           <button
             onClick={handlePrevMonth}
-            className="p-2 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors"
+            className="p-2 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors shrink-0"
             title="Mês Anterior"
           >
             <ChevronLeft size={18} />
           </button>
 
           <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1 py-1 sm:px-3">
-            <Calendar size={15} className="text-[#F59E0B]" />
-            <span className="whitespace-nowrap text-xs sm:text-sm font-bold tracking-wide uppercase font-mono text-white">
+            <Calendar size={15} className="text-[#F59E0B] shrink-0" />
+            <span className="whitespace-nowrap text-xs sm:text-sm font-bold tracking-wide uppercase font-mono text-white truncate">
               {monthDisplay}
             </span>
           </div>
 
           <button
             onClick={handleNextMonth}
-            className="p-2 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors"
+            className="p-2 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors shrink-0"
             title="Próximo Mês"
           >
             <ChevronRight size={18} />
@@ -510,7 +510,7 @@ export function TrackerPage() {
           {selectedMonth !== getCurrentMonthStr() && (
             <button
               onClick={() => setSelectedMonth(getCurrentMonthStr())}
-              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-amber-400 border border-amber-400/20 transition-colors ml-1"
+              className="w-full sm:w-auto text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-amber-400 border border-amber-400/20 transition-colors sm:ml-1"
             >
               Mês Atual
             </button>
@@ -521,27 +521,27 @@ export function TrackerPage() {
       {/* ADMIN TABS SWITCH (Turma vs Lançamento Próprio) */}
       {isAdminView && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
-          <div className="flex flex-wrap items-center gap-2 bg-[#0E121A] p-1.5 rounded-xl border border-white/10">
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 bg-[#0E121A] p-1.5 rounded-xl border border-white/10">
             <button
               onClick={() => setAdminTab('TURMA')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
                 adminTab === 'TURMA'
                   ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-lg shadow-amber-500/20 font-extrabold'
                   : 'text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Users size={16} />
+              <Users size={16} className="shrink-0" />
               <span>Visão Geral da Turma ({students.length})</span>
             </button>
             <button
               onClick={() => setAdminTab('MEU_LANCAMENTO')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
                 adminTab === 'MEU_LANCAMENTO'
                   ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-lg shadow-amber-500/20 font-extrabold'
                   : 'text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
-              <UserCheck size={16} />
+              <UserCheck size={16} className="shrink-0" />
               <span>Meu Lançamento Próprio (Admin)</span>
             </button>
           </div>
@@ -649,11 +649,11 @@ export function TrackerPage() {
                   Meta Consolidada da Turma ({monthDisplay})
                 </span>
               </div>
-              <div className="flex items-baseline gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-2xl sm:text-3xl font-black text-white font-mono">
                   {formatCurrency(adminSummary.total_sales)}
                 </span>
-                <span className="text-sm font-mono text-white/40">
+                <span className="text-xs sm:text-sm font-mono text-white/40">
                   de {formatCurrency(adminSummary.total_goal)}
                 </span>
               </div>
@@ -678,31 +678,168 @@ export function TrackerPage() {
           {/* Tabela de Resultados por Aluno */}
           <div className="rounded-2xl bg-[#0E121A] border border-white/10 overflow-hidden shadow-2xl">
             {/* Table Header & Search Bar */}
-            <div className="p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#131924]/60">
-              <div className="space-y-1">
-                <h3 className="font-extrabold text-base text-white flex items-center gap-2">
-                  <Briefcase size={18} className="text-[#F59E0B]" />
-                  Desempenho Comercial por Aluno
+            <div className="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#131924]/60">
+              <div className="space-y-1 min-w-0">
+                <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
+                  <Briefcase size={18} className="text-[#F59E0B] shrink-0" />
+                  <span>Desempenho Comercial por Aluno</span>
                 </h3>
                 <p className="text-xs text-white/50">
-                  Clique nas colunas para ordenar e acompanhe o funil de cada empresário
+                  <span className="md:hidden">Toque em um aluno para ver o funil completo</span>
+                  <span className="hidden md:inline">Clique nas colunas para ordenar e acompanhe o funil de cada empresário</span>
                 </p>
               </div>
 
-              <div className="relative w-full sm:w-64 sm:shrink-0">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-                <input
-                  type="text"
-                  placeholder="Buscar aluno ou e-mail..."
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-amber-500/50 transition-colors"
-                />
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <div className="relative w-full sm:w-64 sm:shrink-0">
+                  <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+                  <input
+                    type="text"
+                    placeholder="Buscar aluno ou e-mail..."
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-amber-500/50 transition-colors"
+                  />
+                </div>
+
+                {/* Mobile Sort Bar */}
+                <div className="flex md:hidden items-center gap-2">
+                  <select
+                    value={String(sortField)}
+                    onChange={(e) => {
+                      setSortField(e.target.value as keyof StudentMetricRow | 'progress_percent');
+                      setSortAsc(e.target.value === 'name');
+                    }}
+                    aria-label="Ordenar por"
+                    className="flex-1 px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500/50"
+                  >
+                    <option value="sales_value">Ordenar: Total Vendido</option>
+                    <option value="progress_percent">Ordenar: % da Meta</option>
+                    <option value="goal_value">Ordenar: Meta</option>
+                    <option value="leads_count">Ordenar: Leads</option>
+                    <option value="meetings_count">Ordenar: Reuniões</option>
+                    <option value="deals_count">Ordenar: Vendas</option>
+                    <option value="name">Ordenar: Nome</option>
+                    <option value="updated_at">Ordenar: Atualização</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setSortAsc(!sortAsc)}
+                    className="px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white/80 hover:text-white flex items-center gap-1.5 shrink-0"
+                    title={sortAsc ? 'Ordem crescente' : 'Ordem decrescente'}
+                  >
+                    {sortAsc ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+                    <span>{sortAsc ? 'Cres.' : 'Decr.'}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Table Content */}
-            <div className="overflow-x-auto">
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-white/10">
+              {filteredStudents.length === 0 ? (
+                <div className="py-10 px-4 text-center text-xs text-white/40">
+                  Nenhum aluno encontrado para este período.
+                </div>
+              ) : (
+                filteredStudents.map((st) => {
+                  const goal = Number(st.goal_value) || 0;
+                  const sales = Number(st.sales_value) || 0;
+                  const leads = Number(st.leads_count) || 0;
+                  const meetings = Number(st.meetings_count) || 0;
+                  const deals = Number(st.deals_count) || 0;
+
+                  const convLeadMeeting = leads > 0 ? (meetings / leads) * 100 : 0;
+                  const convMeetingDeal = meetings > 0 ? (deals / meetings) * 100 : 0;
+                  const progressPct = goal > 0 ? (sales / goal) * 100 : 0;
+                  const isGoalBeaten = progressPct >= 100;
+
+                  return (
+                    <div
+                      key={st.user_id}
+                      onClick={() => setSelectedStudentDetail(st)}
+                      className="p-4 space-y-3 hover:bg-white/[0.03] active:bg-white/[0.05] transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-bold text-amber-400 shrink-0 text-xs">
+                            {st.name ? st.name.charAt(0).toUpperCase() : 'A'}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-sm text-white truncate">
+                              {st.name || 'Aluno'}
+                            </div>
+                            <div className="text-[11px] text-white/40 truncate font-mono">
+                              {st.email}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isGoalBeaten && (
+                            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-extrabold">
+                              Batida
+                            </span>
+                          )}
+                          <span className={`text-xs font-mono font-bold ${isGoalBeaten ? 'text-emerald-400' : 'text-amber-400'}`}>
+                            {formatPercent(progressPct)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            isGoalBeaten
+                              ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                              : 'bg-gradient-to-r from-amber-500 to-amber-400'
+                          }`}
+                          style={{ width: `${Math.min(100, progressPct)}%` }}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                        <div className="rounded-lg bg-black/25 border border-white/5 px-2.5 py-2">
+                          <div className="text-white/40 text-[10px]">Leads</div>
+                          <div className="font-bold text-white mt-0.5">{leads.toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div className="rounded-lg bg-black/25 border border-white/5 px-2.5 py-2">
+                          <div className="text-white/40 text-[10px]">Reuniões</div>
+                          <div className="font-bold text-white mt-0.5">
+                            {meetings.toLocaleString('pt-BR')}{' '}
+                            <span className="text-[10px] text-cyan-400 font-semibold">({formatPercent(convLeadMeeting)})</span>
+                          </div>
+                        </div>
+                        <div className="rounded-lg bg-black/25 border border-white/5 px-2.5 py-2">
+                          <div className="text-white/40 text-[10px]">Vendas / Cotas</div>
+                          <div className="font-bold text-amber-400 mt-0.5">
+                            {deals.toLocaleString('pt-BR')}{' '}
+                            <span className="text-[10px] text-amber-400/80 font-semibold">({formatPercent(convMeetingDeal)})</span>
+                          </div>
+                        </div>
+                        <div className="rounded-lg bg-black/25 border border-white/5 px-2.5 py-2">
+                          <div className="text-white/40 text-[10px]">Vendido / Meta</div>
+                          <div className="font-bold text-emerald-400 mt-0.5 truncate">
+                            {formatCurrency(sales)}
+                          </div>
+                          <div className="text-[10px] text-white/40 truncate">
+                            de {formatCurrency(goal)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[10px] text-white/40 font-mono pt-0.5">
+                        <span>Atualizado: {formatDateTime(st.updated_at)}</span>
+                        <span className="text-amber-400/80 font-semibold">Ver detalhes →</span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Table Content (Desktop) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-white/10 bg-black/30 text-white/60 font-mono uppercase tracking-wider select-none">
@@ -900,16 +1037,16 @@ export function TrackerPage() {
         <div className="space-y-8">
           {/* AVISO QUANDO ADMIN ESTÁ TESTANDO LANÇAMENTO PESSOAL */}
           {isAdminView && adminTab === 'MEU_LANCAMENTO' && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 flex items-center justify-between text-xs text-amber-300">
-              <div className="flex items-center gap-2">
-                <HelpCircle size={16} className="text-[#F59E0B]" />
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-amber-300">
+              <div className="flex items-start sm:items-center gap-2">
+                <HelpCircle size={16} className="text-[#F59E0B] shrink-0 mt-0.5 sm:mt-0" />
                 <span>
                   Você está visualizando a tela do aluno para o seu próprio perfil de Administrador. Os números inseridos aqui são salvos como seu lançamento pessoal.
                 </span>
               </div>
               <button
                 onClick={() => setAdminTab('TURMA')}
-                className="underline hover:text-white font-bold ml-2 shrink-0"
+                className="underline hover:text-white font-bold sm:ml-2 shrink-0"
               >
                 Voltar à Turma
               </button>
@@ -1039,7 +1176,7 @@ export function TrackerPage() {
             {/* Card 1: Leads */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-blue-500/20 p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0E121A] border border-blue-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
@@ -1065,7 +1202,7 @@ export function TrackerPage() {
             {/* Card 2: Reuniões */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-cyan-500/20 p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0E121A] border border-cyan-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
@@ -1083,7 +1220,7 @@ export function TrackerPage() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
+              <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-white/40">Conversão Lead → Reunião</span>
                 <span className="font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
                   {formatPercent(clientConversionLeadMeeting)}
@@ -1094,7 +1231,7 @@ export function TrackerPage() {
             {/* Card 3: Vendas Fechadas */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-amber-500/20 p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0E121A] border border-amber-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#F59E0B]">
@@ -1112,7 +1249,7 @@ export function TrackerPage() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
+              <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-white/40">Conversão Reunião → Venda</span>
                 <span className="font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                   {formatPercent(clientConversionMeetingDeal)}
@@ -1123,7 +1260,7 @@ export function TrackerPage() {
             {/* Card 4: Volume Vendido */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-emerald-500/20 p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0E121A] border border-emerald-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
@@ -1141,7 +1278,7 @@ export function TrackerPage() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
+              <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-white/40">Ticket Médio / Cota</span>
                 <span className="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                   {clientAverageTicket > 0 ? formatCurrency(clientAverageTicket) : 'R$ 0'}
@@ -1157,19 +1294,19 @@ export function TrackerPage() {
       {/* ======================================================== */}
       <AnimatePresence>
         {isUpdateModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0E121A] border border-amber-500/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl shadow-black/80"
+              className="bg-[#0E121A] border border-amber-500/30 rounded-2xl w-full max-w-lg my-auto max-h-[90vh] overflow-y-auto shadow-2xl shadow-black/80"
             >
               {/* Modal Header */}
-              <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
-                <div>
-                  <h3 className="text-lg font-black text-white flex items-center gap-2">
-                    <Plus className="text-[#F59E0B]" size={20} />
-                    Atualizar Números do Mês
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
+                <div className="min-w-0 pr-2">
+                  <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <Plus className="text-[#F59E0B] shrink-0" size={20} />
+                    <span>Atualizar Números do Mês</span>
                   </h3>
                   <p className="text-xs text-white/50 font-mono mt-0.5">
                     Período selecionado: {monthDisplay}
@@ -1177,14 +1314,14 @@ export function TrackerPage() {
                 </div>
                 <button
                   onClick={() => setIsUpdateModalOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors shrink-0"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               {/* Mode Tabs: SOMAR AO ATUAL vs AJUSTAR TOTAL */}
-              <div className="p-4 bg-black/30 border-b border-white/5 flex gap-2">
+              <div className="p-3 sm:p-4 bg-black/30 border-b border-white/5 flex flex-col sm:flex-row gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -1194,7 +1331,7 @@ export function TrackerPage() {
                     setDealsInput('');
                     setSalesInput('');
                   }}
-                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                     updateMode === 'INCREMENT'
                       ? 'bg-amber-500 text-black shadow-md font-extrabold shadow-amber-500/20'
                       : 'bg-white/5 text-white/60 hover:bg-white/10'
@@ -1211,7 +1348,7 @@ export function TrackerPage() {
                     setDealsInput(String(clientMetric.deals_count || ''));
                     setSalesInput(String(clientMetric.sales_value || ''));
                   }}
-                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                     updateMode === 'SET'
                       ? 'bg-amber-500 text-black shadow-md font-extrabold shadow-amber-500/20'
                       : 'bg-white/5 text-white/60 hover:bg-white/10'
@@ -1222,7 +1359,7 @@ export function TrackerPage() {
               </div>
 
               {/* Modal Form */}
-              <form onSubmit={handleSaveNumbers} className="p-6 space-y-4">
+              <form onSubmit={handleSaveNumbers} className="p-4 sm:p-6 space-y-4">
                 <div className="text-xs text-white/50 leading-relaxed">
                   {updateMode === 'INCREMENT' ? (
                     <span>
@@ -1235,7 +1372,7 @@ export function TrackerPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   {/* Leads */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-mono font-bold text-blue-400 uppercase tracking-wider flex items-center justify-between">
@@ -1311,18 +1448,18 @@ export function TrackerPage() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-white/10">
                   <button
                     type="button"
                     onClick={() => setIsUpdateModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white/60 hover:text-white hover:bg-white/5 transition-colors"
+                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white/60 hover:text-white hover:bg-white/5 transition-colors text-center"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {isSaving ? (
                       <>
@@ -1348,18 +1485,18 @@ export function TrackerPage() {
       {/* ======================================================== */}
       <AnimatePresence>
         {isGoalModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0E121A] border border-amber-500/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl"
+              className="bg-[#0E121A] border border-amber-500/30 rounded-2xl w-full max-w-md my-auto max-h-[90vh] overflow-y-auto shadow-2xl"
             >
-              <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
-                <div>
-                  <h3 className="text-lg font-black text-white flex items-center gap-2">
-                    <Target className="text-[#F59E0B]" size={20} />
-                    Definir Meta Mensal (R$)
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
+                <div className="min-w-0 pr-2">
+                  <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <Target className="text-[#F59E0B] shrink-0" size={20} />
+                    <span>Definir Meta Mensal (R$)</span>
                   </h3>
                   <p className="text-xs text-white/50 font-mono mt-0.5">
                     {monthDisplay}
@@ -1367,13 +1504,13 @@ export function TrackerPage() {
                 </div>
                 <button
                   onClick={() => setIsGoalModalOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors shrink-0"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveGoal} className="p-6 space-y-4">
+              <form onSubmit={handleSaveGoal} className="p-4 sm:p-6 space-y-4">
                 <div className="space-y-2">
                   <label className="text-xs font-mono font-bold uppercase tracking-wider text-white/70">
                     Meta de Vendas / Crédito em R$
@@ -1390,7 +1527,7 @@ export function TrackerPage() {
                       placeholder="Ex: 1000000"
                       value={goalInput}
                       onChange={e => setGoalInput(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 bg-black/40 border border-white/10 rounded-xl text-lg font-black text-white font-mono focus:outline-none focus:border-amber-500/50"
+                      className="w-full pl-11 pr-4 py-3 bg-black/40 border border-white/10 rounded-xl text-base sm:text-lg font-black text-white font-mono focus:outline-none focus:border-amber-500/50"
                     />
                   </div>
                   <p className="text-[11px] text-white/40">
@@ -1398,18 +1535,18 @@ export function TrackerPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-white/10">
                   <button
                     type="button"
                     onClick={() => setIsGoalModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white/60 hover:text-white hover:bg-white/5 transition-colors"
+                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white/60 hover:text-white hover:bg-white/5 transition-colors text-center"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {isSaving ? (
                       <>
@@ -1435,48 +1572,48 @@ export function TrackerPage() {
       {/* ======================================================== */}
       <AnimatePresence>
         {selectedStudentDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0E121A] border border-white/10 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl"
+              className="bg-[#0E121A] border border-white/10 rounded-2xl w-full max-w-xl my-auto max-h-[90vh] overflow-y-auto shadow-2xl"
             >
-              <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center font-bold text-amber-400 text-lg">
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between gap-2 bg-[#131924]">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center font-bold text-amber-400 text-lg">
                     {selectedStudentDetail.name?.charAt(0).toUpperCase() || 'A'}
                   </div>
-                  <div>
-                    <h3 className="text-lg font-black text-white">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base sm:text-lg font-black text-white truncate">
                       {selectedStudentDetail.name}
                     </h3>
-                    <p className="text-xs text-white/50 font-mono">
+                    <p className="text-xs text-white/50 font-mono truncate">
                       {selectedStudentDetail.email}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setSelectedStudentDetail(null)}
-                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors shrink-0"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="p-6 space-y-6">
+              <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
                 {/* Meta & Realizado */}
-                <div className="rounded-xl bg-black/30 border border-white/5 p-4 flex items-center justify-between">
-                  <div className="space-y-1">
+                <div className="rounded-xl bg-black/30 border border-white/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
                     <span className="text-[11px] font-mono text-white/40 uppercase">Realizado vs Meta</span>
-                    <div className="text-xl font-bold font-mono text-emerald-400">
+                    <div className="text-lg sm:text-xl font-bold font-mono text-emerald-400 break-words">
                       {formatCurrency(selectedStudentDetail.sales_value)}
                       <span className="text-xs text-white/40 font-normal"> / {formatCurrency(selectedStudentDetail.goal_value)}</span>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right shrink-0">
                     <span className="text-[11px] font-mono text-white/40 uppercase">Atingimento</span>
-                    <div className="text-xl font-bold font-mono text-amber-400">
+                    <div className="text-lg sm:text-xl font-bold font-mono text-amber-400">
                       {selectedStudentDetail.goal_value > 0 
                         ? formatPercent((Number(selectedStudentDetail.sales_value) / Number(selectedStudentDetail.goal_value)) * 100)
                         : '0,0%'}
@@ -1485,7 +1622,7 @@ export function TrackerPage() {
                 </div>
 
                 {/* Funnel 4 Stats */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div className="p-4 rounded-xl bg-black/20 border border-white/5 space-y-1">
                     <span className="text-xs text-blue-400 font-mono font-bold">1. LEADS</span>
                     <div className="text-2xl font-black text-white font-mono">

@@ -31,7 +31,7 @@ function CourseAccessMultiSelect({
   const updatePosition = () => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const width = Math.max(rect.width, 290);
+    const width = Math.min(Math.max(rect.width, 280), Math.max(220, window.innerWidth - 32));
     const spaceBelow = window.innerHeight - rect.bottom;
     const estimatedHeight = Math.min(courses.length * 44 + 110, 320);
 
@@ -115,7 +115,7 @@ function CourseAccessMultiSelect({
           }
           setIsOpen(prev => !prev);
         }}
-        className={`w-full min-w-[230px] max-w-[280px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition-all cursor-pointer ${
+        className={`w-full md:min-w-[230px] md:max-w-[280px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition-all cursor-pointer ${
           isOpen
             ? 'border-[var(--secondary)] ring-2 ring-[var(--secondary)]/20 bg-[var(--background)]'
             : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--secondary)]/60'
@@ -408,14 +408,14 @@ export function AdminUsers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Alunos e Acessos</h1>
-          <p className="text-[var(--muted-foreground)] mt-1">Gerencie os alunos e libere o acesso aos cursos.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Alunos e Acessos</h1>
+          <p className="text-sm sm:text-base text-[var(--muted-foreground)] mt-1">Gerencie os alunos e libere o acesso aos cursos.</p>
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}
-          className="flex items-center gap-2 px-4 py-2 bg-[var(--secondary)] text-white rounded-md font-medium hover:bg-[var(--secondary)]/90 transition-colors shadow-md shadow-[var(--secondary)]/20 slide-glow relative self-start md:self-auto"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 bg-[var(--secondary)] text-white rounded-md font-medium hover:bg-[var(--secondary)]/90 transition-colors shadow-md shadow-[var(--secondary)]/20 slide-glow relative w-full sm:w-auto"
         >
           <Plus size={20} />
           Novo Aluno
@@ -423,40 +423,113 @@ export function AdminUsers() {
       </div>
 
       {isAdding && (
-        <div className="p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm">
-          <h2 className="text-xl font-semibold mb-4">Cadastrar Novo Aluno</h2>
-          <form onSubmit={handleCreateUser} className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="p-4 sm:p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm">
+          <h2 className="text-lg sm:text-xl font-semibold mb-4">Cadastrar Novo Aluno</h2>
+          <form onSubmit={handleCreateUser} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Nome Completo</label>
-              <input type="text" value={name} onChange={e => setName(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)]" required />
+              <input type="text" value={name} onChange={e => setName(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm" required />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">E-mail</label>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)]" required />
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm" required />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Senha de Acesso</label>
-              <input type="text" value={password} onChange={e => setPassword(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)]" required placeholder="Ex: aluno123" />
+              <input type="text" value={password} onChange={e => setPassword(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm" required placeholder="Ex: aluno123" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Prazo de Bloqueio</label>
-              <select value={expiresIn} onChange={e => setExpiresIn(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <select value={expiresIn} onChange={e => setExpiresIn(e.target.value)} className="w-full px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm">
                 <option value="">Acesso Vitalício</option>
                 <option value="3">3 Meses</option>
                 <option value="6">6 Meses</option>
                 <option value="12">12 Meses</option>
               </select>
             </div>
-            <div className="md:col-span-4 flex justify-end gap-3 pt-2">
-              <button type="button" onClick={() => setIsAdding(false)} className="px-4 py-2 border border-[var(--border)] rounded-md font-medium hover:bg-[var(--muted)]">Cancelar</button>
-              <button type="submit" className="px-4 py-2 bg-[var(--secondary)] text-white rounded-md font-medium">Cadastrar Aluno</button>
+            <div className="sm:col-span-2 md:col-span-4 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 pt-2">
+              <button type="button" onClick={() => setIsAdding(false)} className="px-4 py-2 border border-[var(--border)] rounded-md font-medium hover:bg-[var(--muted)] text-sm">Cancelar</button>
+              <button type="submit" className="px-4 py-2 bg-[var(--secondary)] text-white rounded-md font-medium text-sm">Cadastrar Aluno</button>
             </div>
           </form>
         </div>
       )}
 
       <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards View */}
+        <div className="md:hidden divide-y divide-[var(--border)]">
+          {users.map(user => (
+            <div key={user.id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-base truncate">{user.name}</p>
+                  <p className="text-xs text-[var(--muted-foreground)] truncate">{user.email}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => {
+                      setEditingUser(user);
+                      setNewPassword('');
+                      setShowNewPassword(false);
+                    }}
+                    className="p-2 text-[var(--secondary)] hover:bg-[var(--secondary)]/10 rounded-md transition-colors"
+                    title="Alterar senha"
+                  >
+                    <Key size={18} />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteUser(user.id)}
+                    className="p-2 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+                    title="Excluir aluno"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-1.5 font-mono">
+                  <span className="bg-[var(--background)] px-2.5 py-1 rounded-md border border-[var(--border)] min-w-[92px] text-center select-all text-[var(--foreground)]">
+                    {visiblePasswords[user.id] ? (user.plain_password || 'Criptof.') : '••••••••'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setVisiblePasswords(prev => ({ ...prev, [user.id]: !prev[user.id] }));
+                    }}
+                    className="text-[var(--muted-foreground)] hover:text-[var(--secondary)] transition-colors p-1.5 rounded hover:bg-[var(--muted)]/80 flex items-center justify-center cursor-pointer"
+                    title={visiblePasswords[user.id] ? "Ocultar senha" : "Mostrar senha"}
+                  >
+                    {visiblePasswords[user.id] ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+                <span className="px-2 py-1 rounded-md bg-[var(--muted)] text-[var(--muted-foreground)] font-medium">
+                  {user.expires_at ? `Vence: ${new Date(user.expires_at).toLocaleDateString('pt-BR')}` : 'Vitalício'}
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[11px] font-medium text-[var(--muted-foreground)] block">Acessos Liberados</span>
+                <CourseAccessMultiSelect
+                  user={user}
+                  courses={courses}
+                  onToggleCourse={toggleAccess}
+                  onSetAllCourses={handleSetAllCourses}
+                />
+              </div>
+            </div>
+          ))}
+          {users.length === 0 && (
+            <div className="p-8 text-center text-sm text-[var(--muted-foreground)]">
+              Nenhum aluno cadastrado.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-[var(--muted)]/50 border-b border-[var(--border)]">
               <tr>
@@ -540,8 +613,8 @@ export function AdminUsers() {
       </div>
 
       {editingUser && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-xl w-full max-w-md p-6 relative animate-in fade-in zoom-in duration-200">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-xl w-full max-w-md p-5 sm:p-6 my-4 relative animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
             <button 
               onClick={() => setEditingUser(null)} 
               className="absolute top-4 right-4 text-[var(--muted-foreground)] hover:text-white transition-colors"
@@ -549,8 +622,8 @@ export function AdminUsers() {
               <X size={20} />
             </button>
             
-            <h3 className="text-xl font-semibold mb-2 text-[var(--foreground)]">Alterar Senha de Acesso</h3>
-            <p className="text-sm text-[var(--muted-foreground)] mb-6">
+            <h3 className="text-lg sm:text-xl font-semibold mb-2 text-[var(--foreground)] pr-6">Alterar Senha de Acesso</h3>
+            <p className="text-sm text-[var(--muted-foreground)] mb-6 break-words">
               Defina a nova senha para o aluno <strong className="text-[var(--foreground)] font-semibold">{editingUser.name}</strong> ({editingUser.email}).
             </p>
 
@@ -562,7 +635,7 @@ export function AdminUsers() {
                     type={showNewPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full pl-4 pr-10 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:ring-2 focus:ring-[var(--secondary)]/50 focus:border-[var(--secondary)] transition-all font-mono"
+                    className="w-full pl-4 pr-10 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:ring-2 focus:ring-[var(--secondary)]/50 focus:border-[var(--secondary)] transition-all font-mono text-sm"
                     placeholder="Nova senha de acesso"
                     required
                     minLength={4}
@@ -581,18 +654,18 @@ export function AdminUsers() {
                 </p>
               </div>
 
-              <div className="flex gap-3 justify-end pt-4">
+              <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-end pt-4">
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="px-4 py-2 border border-[var(--border)] rounded-md font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)]/50 transition-colors"
+                  className="px-4 py-2 border border-[var(--border)] rounded-md font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)]/50 transition-colors text-sm"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingPassword || newPassword.trim().length < 4}
-                  className="px-4 py-2 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white rounded-md font-medium disabled:opacity-50 transition-all flex items-center gap-2 shadow-md shadow-[var(--secondary)]/10"
+                  className="px-4 py-2 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white rounded-md font-medium disabled:opacity-50 transition-all flex items-center justify-center gap-2 shadow-md shadow-[var(--secondary)]/10 text-sm"
                 >
                   {isSavingPassword ? 'Salvando...' : 'Salvar Senha'}
                 </button>

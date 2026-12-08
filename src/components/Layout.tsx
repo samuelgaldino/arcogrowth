@@ -30,18 +30,19 @@ export function Layout() {
   // ==========================================
   if (viewMode === 'CLIENT') {
     return (
-      <div className="min-h-screen bg-[var(--background)] bg-atmospheric flex flex-col relative">
+      <div className="min-h-screen bg-[var(--background)] bg-atmospheric flex flex-col relative overflow-x-clip">
         <header className="h-16 border-b border-[var(--border)] bg-[var(--card)]/80 backdrop-blur-md sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
-            <div className="flex items-center gap-4 md:gap-8">
+          <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 md:gap-8 min-w-0">
               <button 
-                className="md:hidden p-2 -ml-2 text-[var(--foreground)]"
+                className="md:hidden p-2 -ml-2 text-[var(--foreground)] shrink-0"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label="Abrir menu"
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
               
-              <Link to="/dashboard" className="flex items-center gap-3">
+              <Link to="/dashboard" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 {logoUrl ? (
                   <img 
                     src={logoUrl} 
@@ -130,25 +131,33 @@ export function Layout() {
 
         {/* Mobile Menu (Client) */}
         {isMobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 top-16 bg-[var(--background)] z-40 border-b border-[var(--border)] p-4 flex flex-col gap-4">
+          <div className="md:hidden fixed inset-0 top-16 bg-[var(--background)] z-40 border-b border-[var(--border)] p-4 pb-24 flex flex-col gap-3 overflow-y-auto">
+            <div className="px-3 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold truncate">{user.name}</p>
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  {user.role === 'ADMIN' ? 'Admin (Modo Aluno)' : 'Aluno'}
+                </p>
+              </div>
+            </div>
             <Link 
               to="/dashboard" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`p-4 rounded-xl text-base font-medium transition-colors ${location.pathname === '/dashboard' ? 'bg-[var(--secondary)]/10 text-[var(--secondary)]' : 'bg-[var(--card)] text-[var(--foreground)]'}`}
+              className={`p-3.5 rounded-xl text-base font-medium transition-colors ${location.pathname === '/dashboard' ? 'bg-[var(--secondary)]/10 text-[var(--secondary)]' : 'bg-[var(--card)] text-[var(--foreground)]'}`}
             >
               Meus Cursos
             </Link>
             <Link 
               to="/library" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`p-4 rounded-xl text-base font-medium transition-colors ${location.pathname === '/library' ? 'bg-[var(--secondary)]/10 text-[var(--secondary)]' : 'bg-[var(--card)] text-[var(--foreground)]'}`}
+              className={`p-3.5 rounded-xl text-base font-medium transition-colors ${location.pathname === '/library' ? 'bg-[var(--secondary)]/10 text-[var(--secondary)]' : 'bg-[var(--card)] text-[var(--foreground)]'}`}
             >
               Biblioteca
             </Link>
             <Link 
               to="/tracker" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`p-4 rounded-xl text-base font-medium transition-colors ${location.pathname === '/tracker' ? 'bg-[var(--secondary)]/10 text-[var(--secondary)]' : 'bg-[var(--card)] text-[var(--foreground)]'}`}
+              className={`p-3.5 rounded-xl text-base font-medium transition-colors ${location.pathname === '/tracker' ? 'bg-[var(--secondary)]/10 text-[var(--secondary)]' : 'bg-[var(--card)] text-[var(--foreground)]'}`}
             >
               Controle Comercial
             </Link>
@@ -156,7 +165,7 @@ export function Layout() {
               href="https://www.instagram.com/_samuelgaldino/" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="p-4 rounded-xl bg-[var(--card)] text-base font-medium text-[var(--foreground)] flex items-center gap-2"
+              className="p-3.5 rounded-xl bg-[var(--card)] text-base font-medium text-[var(--foreground)] flex items-center gap-2"
             >
               <Instagram size={20} />
               Instagram
@@ -165,7 +174,7 @@ export function Layout() {
               <Link 
                 to="/admin"
                 onClick={() => { setViewMode('ADMIN'); setIsMobileMenuOpen(false); }}
-                className="p-4 rounded-xl bg-[var(--secondary)] text-white text-base font-medium flex items-center justify-center gap-2 shadow-md shadow-[var(--secondary)]/20 slide-glow relative"
+                className="p-3.5 rounded-xl bg-[var(--secondary)] text-white text-base font-medium flex items-center justify-center gap-2 shadow-md shadow-[var(--secondary)]/20 slide-glow relative"
               >
                 <LayoutDashboard size={20} />
                 Voltar para Admin
@@ -174,7 +183,7 @@ export function Layout() {
           </div>
         )}
 
-        <main className="flex-1">
+        <main className="flex-1 min-w-0 w-full">
           <Outlet />
         </main>
 
@@ -183,10 +192,11 @@ export function Layout() {
           href="https://wa.me/5562981635849?text=Ol%C3%A1%2C%20preciso%20de%20suporte" 
           target="_blank" 
           rel="noopener noreferrer"
-          className="fixed bottom-6 right-6 w-14 h-14 bg-[var(--secondary)] text-white rounded-full flex items-center justify-center shadow-lg shadow-[var(--secondary)]/40 hover:scale-110 transition-transform duration-300 z-50 slide-glow"
+          aria-label="Suporte no WhatsApp"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-[var(--secondary)] text-white rounded-full flex items-center justify-center shadow-lg shadow-[var(--secondary)]/40 hover:scale-110 transition-transform duration-300 z-40 slide-glow"
           style={{ boxShadow: '0 0 20px var(--secondary)' }}
         >
-          <MessageCircle size={28} />
+          <MessageCircle size={24} className="sm:w-7 sm:h-7" />
         </a>
       </div>
     );
@@ -196,13 +206,14 @@ export function Layout() {
   // LAYOUT DO ADMIN (Sidebar)
   // ==========================================
   return (
-    <div className="min-h-screen bg-[var(--background)] bg-atmospheric flex relative">
+    <div className="min-h-screen bg-[var(--background)] bg-atmospheric flex relative overflow-x-clip">
       {/* Mobile Header for Admin */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 border-b border-[var(--border)] bg-[var(--card)]/80 backdrop-blur-md z-50 flex items-center justify-between px-4">
-        <div className="flex items-center gap-3">
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md z-50 flex items-center justify-between px-4 gap-2">
+        <div className="flex items-center gap-3 min-w-0">
           <button 
-            className="p-2 -ml-2 text-[var(--foreground)]"
+            className="p-2 -ml-2 text-[var(--foreground)] shrink-0"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Abrir menu administrativo"
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -214,14 +225,32 @@ export function Layout() {
               decoding="async" 
               referrerPolicy="no-referrer" 
               onError={() => setLogoUrl('')}
-              className="h-8 w-auto object-contain" 
+              className="h-8 w-auto object-contain shrink-0" 
             />
           ) : (
-            <div className="w-8 h-8 bg-[var(--secondary)] rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-[var(--secondary)]/20">
+            <div className="w-8 h-8 bg-[var(--secondary)] rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-[var(--secondary)]/20 shrink-0">
               AG
             </div>
           )}
-          <span className="font-bold text-[var(--foreground)]">Admin</span>
+          <span className="font-bold text-[var(--foreground)] truncate">Admin</span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <button 
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="p-2 rounded-full hover:bg-[var(--muted)] transition-colors text-[var(--muted-foreground)]"
+            aria-label="Alternar tema"
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button 
+            onClick={logout}
+            className="p-2 text-[var(--muted-foreground)] hover:text-red-500 hover:bg-red-500/10 rounded-full transition-colors"
+            title="Sair"
+            aria-label="Sair"
+          >
+            <LogOut size={18} />
+          </button>
         </div>
       </div>
 
@@ -233,7 +262,7 @@ export function Layout() {
         />
       )}
 
-      <aside className={`w-64 border-r border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-xl flex flex-col fixed h-full z-50 transition-transform duration-300 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`w-64 max-w-[85vw] border-r border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-xl flex flex-col fixed h-full z-50 transition-transform duration-300 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="p-6 flex items-center justify-between lg:justify-start gap-3">
           <div className="flex items-center gap-3">
             {logoUrl ? (
@@ -336,7 +365,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="flex-1 lg:ml-64 p-4 md:p-8 pt-20 lg:pt-8">
+      <main className="flex-1 min-w-0 w-full lg:ml-64 p-4 sm:p-6 md:p-8 pt-20 lg:pt-8 pb-24 lg:pb-8">
         <div className="max-w-5xl mx-auto">
           <Outlet />
         </div>
@@ -347,10 +376,11 @@ export function Layout() {
         href="https://wa.me/5562981635849?text=Ol%C3%A1%2C%20preciso%20de%20suporte" 
         target="_blank" 
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 w-14 h-14 bg-[var(--secondary)] text-white rounded-full flex items-center justify-center shadow-lg shadow-[var(--secondary)]/40 hover:scale-110 transition-transform duration-300 z-50 slide-glow"
+        aria-label="Suporte no WhatsApp"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 bg-[var(--secondary)] text-white rounded-full flex items-center justify-center shadow-lg shadow-[var(--secondary)]/40 hover:scale-110 transition-transform duration-300 z-40 slide-glow"
         style={{ boxShadow: '0 0 20px var(--secondary)' }}
       >
-        <MessageCircle size={28} />
+        <MessageCircle size={24} className="sm:w-7 sm:h-7" />
       </a>
     </div>
   );

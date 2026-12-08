@@ -462,17 +462,17 @@ export function AdminSettings() {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-8"
+      className="space-y-6 sm:space-y-8"
     >
       <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Configurações</h1>
-        <p className="text-[var(--muted-foreground)]">Gerencie a aparência e as configurações globais da plataforma.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Configurações</h1>
+        <p className="text-sm sm:text-base text-[var(--muted-foreground)]">Gerencie a aparência e as configurações globais da plataforma.</p>
       </div>
 
       {/* LOGO SECTION */}
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
-        <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-          <ImageIcon className="text-[var(--secondary)]" />
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-semibold mb-4 flex items-center gap-2">
+          <ImageIcon className="text-[var(--secondary)] shrink-0" />
           Logo da Plataforma
         </h2>
         
@@ -486,13 +486,13 @@ export function AdminSettings() {
           <div className={`p-4 rounded-xl mb-6 text-sm flex items-center gap-2 ${
             logoMessage.type === 'success' ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'
           }`}>
-            {logoMessage.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+            {logoMessage.type === 'success' ? <CheckCircle size={18} className="shrink-0" /> : <AlertCircle size={18} className="shrink-0" />}
             <span>{logoMessage.text}</span>
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-          <div className="relative w-48 h-20 rounded-xl border border-[var(--border)] overflow-hidden bg-[#000000] p-4 flex items-center justify-center">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+          <div className="relative w-full sm:w-48 h-24 sm:h-20 rounded-xl border border-[var(--border)] overflow-hidden bg-[#000000] p-4 flex items-center justify-center">
             {logoPreview || logoUrl ? (
               <img 
                 src={logoPreview || logoUrl} 
@@ -512,7 +512,7 @@ export function AdminSettings() {
             </label>
 
             {logoFile && (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={handleLogoUpload}
                   disabled={logoLoading}
@@ -533,9 +533,9 @@ export function AdminSettings() {
       </div>
 
       {/* BANNER SECTION */}
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-6">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <ImageIcon className="text-[var(--secondary)]" />
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 shadow-sm space-y-6">
+        <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+          <ImageIcon className="text-[var(--secondary)] shrink-0" />
           Banner de Boas-Vindas (Dashboard)
         </h2>
 
@@ -543,7 +543,7 @@ export function AdminSettings() {
           <div className={`p-4 rounded-xl text-sm flex items-center gap-2 ${
             message.type === 'success' ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'
           }`}>
-            {message.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+            {message.type === 'success' ? <CheckCircle size={18} className="shrink-0" /> : <AlertCircle size={18} className="shrink-0" />}
             <span>{message.text}</span>
           </div>
         )}
@@ -580,7 +580,7 @@ export function AdminSettings() {
               <label className="block text-xs font-mono uppercase text-[var(--muted-foreground)] mb-2">
                 Banner Desktop (Recomendado: 1200x300)
               </label>
-              <div className="relative aspect-[4/1] rounded-xl border-2 border-dashed border-[var(--border)] overflow-hidden bg-[var(--background)] flex items-center justify-center group">
+              <div className="relative min-h-[110px] aspect-[4/1] rounded-xl border-2 border-dashed border-[var(--border)] overflow-hidden bg-[var(--background)] flex items-center justify-center group">
                 {preview || bannerUrl ? (
                   <>
                     <img 
@@ -588,7 +588,7 @@ export function AdminSettings() {
                       alt="Banner Desktop" 
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 bg-black/50 sm:bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <label className="cursor-pointer bg-[var(--secondary)] text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:opacity-90">
                         <Upload size={14} /> Alterar
                         <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
@@ -615,7 +615,7 @@ export function AdminSettings() {
               <label className="block text-xs font-mono uppercase text-[var(--muted-foreground)] mb-2">
                 Banner Mobile (Recomendado: 465x400)
               </label>
-              <div className="relative aspect-[4/1] md:aspect-auto md:h-24 rounded-xl border-2 border-dashed border-[var(--border)] overflow-hidden bg-[var(--background)] flex items-center justify-center group">
+              <div className="relative min-h-[110px] aspect-[4/1] md:aspect-auto md:h-24 rounded-xl border-2 border-dashed border-[var(--border)] overflow-hidden bg-[var(--background)] flex items-center justify-center group">
                 {mobilePreview || bannerMobileUrl ? (
                   <>
                     <img 
@@ -623,7 +623,7 @@ export function AdminSettings() {
                       alt="Banner Mobile" 
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 bg-black/50 sm:bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <label className="cursor-pointer bg-[var(--secondary)] text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:opacity-90">
                         <Upload size={14} /> Alterar
                         <input type="file" accept="image/*" className="hidden" onChange={handleMobileFileChange} />
@@ -647,7 +647,7 @@ export function AdminSettings() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-4 pt-4 border-t border-[var(--border)]">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-4 pt-4 border-t border-[var(--border)]">
             {(file || mobileFile) && (
               <button 
                 onClick={() => { setFile(null); setPreview(null); setMobileFile(null); setMobilePreview(null); }}
@@ -660,7 +660,7 @@ export function AdminSettings() {
             <button 
               onClick={() => handleUpload(false, false)}
               disabled={loading}
-              className="px-6 py-2 bg-[var(--secondary)] text-white rounded-xl font-medium hover:opacity-90 transition-all shadow-md shadow-[var(--secondary)]/20 flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 sm:py-2 bg-[var(--secondary)] text-white rounded-xl font-medium hover:opacity-90 transition-all shadow-md shadow-[var(--secondary)]/20 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? 'Salvando...' : 'Salvar Banner'}
             </button>
@@ -671,11 +671,11 @@ export function AdminSettings() {
       {/* ======================================================== */}
       {/* FULL DASHBOARD LINKS & TOOLS MANAGER                     */}
       {/* ======================================================== */}
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-6">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
           <div>
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <FolderSymlink className="text-[var(--secondary)]" />
+            <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+              <FolderSymlink className="text-[var(--secondary)] shrink-0" />
               Sessão "Links Importantes & Ferramentas" (Dashboard)
             </h2>
             <p className="text-xs text-[var(--muted-foreground)] mt-1">
@@ -686,7 +686,7 @@ export function AdminSettings() {
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="px-4 py-2.5 bg-[var(--secondary)] hover:opacity-90 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[var(--secondary)]/20 flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2.5 bg-[var(--secondary)] hover:opacity-90 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[var(--secondary)]/20 flex items-center justify-center gap-2 shrink-0 cursor-pointer w-full sm:w-auto"
           >
             <Plus size={16} />
             <span>Criar Novo Card</span>
@@ -709,23 +709,23 @@ export function AdminSettings() {
                     layout
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`relative rounded-2xl border ${theme.border} bg-[#080d19] p-5 space-y-4 shadow-lg transition-all flex flex-col justify-between ${
+                    className={`relative rounded-2xl border ${theme.border} bg-[#080d19] p-4 sm:p-5 space-y-4 shadow-lg transition-all flex flex-col justify-between ${
                       !link.enabled ? 'opacity-50 grayscale-[40%]' : ''
                     }`}
                   >
                     {/* Top Row: Category, Icon, Reorder, Actions */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div className={`w-10 h-10 rounded-xl ${theme.bg} border ${theme.border} flex items-center justify-center ${theme.text} shrink-0`}>
                           {renderCardIcon(link.icon, 20)}
                         </div>
-                        <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border ${theme.badge}`}>
+                        <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border truncate ${theme.badge}`}>
                           {link.category || 'FERRAMENTA'}
                         </span>
                       </div>
 
                       {/* Controls */}
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 ml-auto">
                         {/* Reorder Buttons */}
                         <button
                           type="button"
@@ -838,11 +838,11 @@ export function AdminSettings() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#0e121a] border border-white/10 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative text-left space-y-6 my-8"
+              className="bg-[#0e121a] border border-white/10 rounded-2xl max-w-xl w-full p-4 sm:p-6 shadow-2xl relative text-left space-y-5 sm:space-y-6 my-4 sm:my-8 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FolderSymlink className="text-[var(--secondary)]" size={20} />
+                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <FolderSymlink className="text-[var(--secondary)] shrink-0" size={20} />
                   {editingLink ? 'Editar Card de Link' : 'Criar Novo Card de Link'}
                 </h3>
                 <button
@@ -948,7 +948,7 @@ export function AdminSettings() {
                   <label className="block text-xs font-mono uppercase text-white/70">
                     Capa / Imagem do Card (Opcional)
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-center">
                     <div>
                       <input
                         type="text"
@@ -1001,7 +1001,7 @@ export function AdminSettings() {
                   </label>
                 </div>
 
-                <div className="pt-4 flex items-center justify-end gap-3 border-t border-white/10 mt-6">
+                <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-white/10 mt-6">
                   <button
                     type="button"
                     onClick={() => setIsCreatingLink(false)}
