@@ -21,34 +21,19 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('arco_token'));
+  const [token, setToken] = useState<string | null>(() => {
+    if (!localStorage.getItem('arco_force_login_v1')) {
+      localStorage.removeItem('arco_token');
+      localStorage.setItem('arco_force_login_v1', '1');
+      return null;
+    }
+    return localStorage.getItem('arco_token');
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'ADMIN' | 'CLIENT'>('CLIENT');
 
   useEffect(() => {
     let cancelled = false;
-
-    const tryAutoLogin = async () => {
-      if (sessionStorage.getItem('arco_manual_logout') === '1') {
-        if (!cancelled) setIsLoading(false);
-        return;
-      }
-      try {
-        const res = await fetch('/api/auth/auto-login', { method: 'POST' });
-        if (!res.ok) throw new Error('Auto-login indisponível');
-        const data = await res.json();
-        if (!cancelled && data?.token && data?.user) {
-          localStorage.setItem('arco_token', data.token);
-          setToken(data.token);
-          setUser(data.user);
-          setViewMode(data.user.role);
-        }
-      } catch (err) {
-        console.error('Erro no acesso direto:', err);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
 
     if (token) {
       fetch('/api/auth/me', {
@@ -60,8 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!cancelled) {
             setToken(null);
             setUser(null);
+            setIsLoading(false);
           }
-          await tryAutoLogin();
           return null;
         }
         if (!res.ok) {
@@ -81,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setIsLoading(false);
       });
     } else {
-      tryAutoLogin();
+      setIsLoading(false);
     }
 
     return () => {
