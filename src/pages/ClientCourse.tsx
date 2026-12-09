@@ -550,7 +550,7 @@ export function ClientCourse() {
                   className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--secondary)] transition-colors text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 bg-blue-500/10 text-blue-500 rounded-lg shrink-0">
+                    <div className="p-2 bg-[var(--secondary)]/10 text-[var(--secondary)] rounded-lg shrink-0">
                       <FileText size={20} />
                     </div>
                     <div className="min-w-0">

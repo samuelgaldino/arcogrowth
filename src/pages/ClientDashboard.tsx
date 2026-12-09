@@ -243,13 +243,13 @@ export function ClientDashboard() {
           textHover: 'group-hover:text-emerald-400',
           textAccent: 'text-emerald-400'
         };
-      default: // blue
+      default: // default olive green (#556b2f)
         return {
-          cardBorder: 'border-[var(--secondary)]/30 hover:shadow-[0_0_25px_rgba(0,102,255,0.2)]',
-          iconBox: 'bg-[var(--secondary)]/15 border-[var(--secondary)]/30 text-[var(--secondary)]',
-          badge: 'text-[var(--secondary)] bg-[var(--secondary)]/10 border-[var(--secondary)]/20',
-          textHover: 'group-hover:text-[var(--secondary)]',
-          textAccent: 'text-[var(--secondary)]'
+          cardBorder: 'border-[var(--secondary)]/35 hover:shadow-[0_0_25px_rgba(85,107,47,0.3)]',
+          iconBox: 'bg-[var(--secondary)]/20 border-[var(--secondary)]/35 text-[#8fae53]',
+          badge: 'text-[#8fae53] bg-[var(--secondary)]/15 border-[var(--secondary)]/25',
+          textHover: 'group-hover:text-[#8fae53]',
+          textAccent: 'text-[#8fae53]'
         };
     }
   };
@@ -406,7 +406,7 @@ export function ClientDashboard() {
                   transition={{ duration: 0.5 }}
                   onClick={handleBannerClick}
                   className={`relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#080c14] shadow-2xl transition-all duration-300 group ${
-                    bannerLink ? 'cursor-pointer hover:border-[var(--secondary)]/50 hover:shadow-[0_0_35px_rgba(0,102,255,0.25)]' : ''
+                    bannerLink ? 'cursor-pointer hover:border-[var(--secondary)]/55 hover:shadow-[0_0_35px_rgba(85,107,47,0.32)]' : ''
                   }`}
                 >
                   <img
@@ -510,7 +510,7 @@ export function ClientDashboard() {
                         </div>
 
                         {isHighlighted && (
-                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--secondary)] to-cyan-400 z-10" />
+                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#556b2f] to-[#87a94c] z-10" />
                         )}
                       </motion.div>
                     );
@@ -603,7 +603,7 @@ export function ClientDashboard() {
             {continueInfo && (
               <div className="space-y-5 sm:space-y-6">
                 <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#7a9a43] shadow-[0_0_10px_rgba(85,107,47,0.65)] animate-pulse shrink-0" />
                   Continuar Assistindo
                 </h2>
                 

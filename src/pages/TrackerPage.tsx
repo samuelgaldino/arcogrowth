@@ -468,7 +468,7 @@ export function TrackerPage() {
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-2 sm:gap-2.5">
                 Controle Comercial
                 {isAdminView && (
-                  <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                  <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#556b2f]/20 text-[#97b85d] border border-[#556b2f]/40">
                     Visão Gestor
                   </span>
                 )}
@@ -560,12 +560,12 @@ export function TrackerPage() {
           {/* Big Numbers Global Overview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* 1. Leads */}
-            <div className="relative rounded-2xl bg-[#0E121A] border border-blue-500/20 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
+            <div className="relative rounded-2xl bg-[#0E121A] border border-[#556b2f]/40 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-blue-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#97b85d]">
                   Total de Leads
                 </span>
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                <div className="w-10 h-10 rounded-xl bg-[#556b2f]/20 border border-[#556b2f]/35 flex items-center justify-center text-[#97b85d]">
                   <Users size={20} />
                 </div>
               </div>
@@ -578,12 +578,12 @@ export function TrackerPage() {
             </div>
 
             {/* 2. Reuniões */}
-            <div className="relative rounded-2xl bg-[#0E121A] border border-cyan-500/20 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
+            <div className="relative rounded-2xl bg-[#0E121A] border border-[#6d8a3c]/35 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#a8c96e]">
                   Total de Reuniões
                 </span>
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                <div className="w-10 h-10 rounded-xl bg-[#6d8a3c]/15 border border-[#6d8a3c]/30 flex items-center justify-center text-[#a8c96e]">
                   <Calendar size={20} />
                 </div>
               </div>
@@ -591,7 +591,7 @@ export function TrackerPage() {
                 <div className="text-3xl font-black tracking-tight text-white font-mono">
                   {adminSummary.total_meetings.toLocaleString('pt-BR')}
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold border border-cyan-500/20">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#556b2f]/20 text-[#a8c96e] text-[11px] font-semibold border border-[#556b2f]/35">
                   <Zap size={11} />
                   <span>Conv. Lead → Reunião: {formatPercent(adminSummary.conversion_lead_to_meeting)}</span>
                 </div>
@@ -807,7 +807,7 @@ export function TrackerPage() {
                           <div className="text-white/40 text-[10px]">Reuniões</div>
                           <div className="font-bold text-white mt-0.5">
                             {meetings.toLocaleString('pt-BR')}{' '}
-                            <span className="text-[10px] text-cyan-400 font-semibold">({formatPercent(convLeadMeeting)})</span>
+                            <span className="text-[10px] text-[#97b85d] font-semibold">({formatPercent(convLeadMeeting)})</span>
                           </div>
                         </div>
                         <div className="rounded-lg bg-black/25 border border-white/5 px-2.5 py-2">
@@ -968,7 +968,7 @@ export function TrackerPage() {
                           {/* Reuniões */}
                           <td className="py-3.5 px-4 font-mono">
                             <div className="font-bold text-white">{meetings.toLocaleString('pt-BR')}</div>
-                            <div className="text-[10px] text-cyan-400 font-semibold">
+                            <div className="text-[10px] text-[#97b85d] font-semibold">
                               {formatPercent(convLeadMeeting)} conv.
                             </div>
                           </td>
@@ -1176,13 +1176,13 @@ export function TrackerPage() {
             {/* Card 1: Leads */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-blue-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0E121A] border border-[#556b2f]/40 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                <div className="w-12 h-12 rounded-xl bg-[#556b2f]/20 border border-[#556b2f]/35 flex items-center justify-center text-[#97b85d]">
                   <Users size={24} />
                 </div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#556b2f]/20 text-[#97b85d] border border-[#556b2f]/35">
                   Captação
                 </span>
               </div>
@@ -1202,13 +1202,13 @@ export function TrackerPage() {
             {/* Card 2: Reuniões */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-cyan-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0E121A] border border-[#6d8a3c]/35 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                <div className="w-12 h-12 rounded-xl bg-[#6d8a3c]/15 border border-[#6d8a3c]/30 flex items-center justify-center text-[#a8c96e]">
                   <Calendar size={24} />
                 </div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#6d8a3c]/15 text-[#a8c96e] border border-[#6d8a3c]/30">
                   Apresentação
                 </span>
               </div>
@@ -1222,7 +1222,7 @@ export function TrackerPage() {
 
               <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-white/40">Conversão Lead → Reunião</span>
-                <span className="font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                <span className="font-bold text-[#a8c96e] bg-[#556b2f]/20 px-2 py-0.5 rounded border border-[#556b2f]/35">
                   {formatPercent(clientConversionLeadMeeting)}
                 </span>
               </div>
@@ -1375,7 +1375,7 @@ export function TrackerPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   {/* Leads */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono font-bold text-blue-400 uppercase tracking-wider flex items-center justify-between">
+                    <label className="text-xs font-mono font-bold text-[#97b85d] uppercase tracking-wider flex items-center justify-between">
                       <span>Leads</span>
                       {updateMode === 'INCREMENT' && (
                         <span className="text-[10px] text-white/40">Atual: {clientMetric.leads_count}</span>
@@ -1387,13 +1387,13 @@ export function TrackerPage() {
                       placeholder={updateMode === 'INCREMENT' ? '+ Ex: 5' : String(clientMetric.leads_count)}
                       value={leadsInput}
                       onChange={e => setLeadsInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-blue-500/50"
+                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#556b2f]"
                     />
                   </div>
 
                   {/* Reuniões */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider flex items-center justify-between">
+                    <label className="text-xs font-mono font-bold text-[#a8c96e] uppercase tracking-wider flex items-center justify-between">
                       <span>Reuniões</span>
                       {updateMode === 'INCREMENT' && (
                         <span className="text-[10px] text-white/40">Atual: {clientMetric.meetings_count}</span>
@@ -1405,7 +1405,7 @@ export function TrackerPage() {
                       placeholder={updateMode === 'INCREMENT' ? '+ Ex: 1' : String(clientMetric.meetings_count)}
                       value={meetingsInput}
                       onChange={e => setMeetingsInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#6d8a3c]"
                     />
                   </div>
 
@@ -1624,18 +1624,18 @@ export function TrackerPage() {
                 {/* Funnel 4 Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div className="p-4 rounded-xl bg-black/20 border border-white/5 space-y-1">
-                    <span className="text-xs text-blue-400 font-mono font-bold">1. LEADS</span>
+                    <span className="text-xs text-[#97b85d] font-mono font-bold">1. LEADS</span>
                     <div className="text-2xl font-black text-white font-mono">
                       {selectedStudentDetail.leads_count}
                     </div>
                   </div>
 
                   <div className="p-4 rounded-xl bg-black/20 border border-white/5 space-y-1">
-                    <span className="text-xs text-cyan-400 font-mono font-bold">2. REUNIÕES</span>
+                    <span className="text-xs text-[#a8c96e] font-mono font-bold">2. REUNIÕES</span>
                     <div className="text-2xl font-black text-white font-mono">
                       {selectedStudentDetail.meetings_count}
                     </div>
-                    <div className="text-[10px] text-cyan-400/80 font-mono">
+                    <div className="text-[10px] text-[#a8c96e]/80 font-mono">
                       Conv. {selectedStudentDetail.leads_count > 0 ? formatPercent((selectedStudentDetail.meetings_count / selectedStudentDetail.leads_count) * 100) : '0%'}
                     </div>
                   </div>

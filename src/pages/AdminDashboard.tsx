@@ -48,7 +48,7 @@ export function AdminDashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         <div className="p-4 sm:p-6 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 text-blue-500 rounded-lg shrink-0">
+          <div className="p-3 bg-[#556b2f]/15 text-[#7a9a44] rounded-lg shrink-0">
             <Users size={24} />
           </div>
           <div className="min-w-0">

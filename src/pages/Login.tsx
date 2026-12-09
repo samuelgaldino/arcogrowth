@@ -75,7 +75,7 @@ export function Login() {
       {/* Left side: visual banner (Desktop only) */}
       <div className="hidden md:flex md:w-1/2 lg:w-3/5 xl:w-[65%] relative bg-slate-950 items-center justify-center overflow-hidden border-r border-[var(--border)]">
         {/* Subtle decorative grid overlay & gradients */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(16,185,129,0.08),transparent_50%),radial-gradient(circle_at_70%_80%,rgba(59,130,246,0.12),transparent_50%)] z-10" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(85,107,47,0.16),transparent_50%),radial-gradient(circle_at_70%_80%,rgba(122,150,70,0.14),transparent_50%)] z-10" />
         <div 
           className="absolute inset-0 opacity-40 mix-blend-overlay pointer-events-none"
           style={{

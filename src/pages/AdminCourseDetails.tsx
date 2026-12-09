@@ -962,7 +962,7 @@ export function AdminCourseDetails() {
                           </div>
                           {lesson.video_url && <p className="text-xs text-[var(--secondary)] mt-1 truncate">{lesson.video_url}</p>}
                           {lesson.file_url && (
-                            <div className="flex items-center gap-1 text-xs text-blue-500 mt-1">
+                            <div className="flex items-center gap-1 text-xs text-[var(--secondary)] mt-1">
                               <FileText size={12} className="shrink-0" />
                               <span className="truncate">Anexo disponível</span>
                             </div>

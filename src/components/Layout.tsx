@@ -81,7 +81,7 @@ export function Layout() {
                   Controle Comercial
                 </Link>
                 <a 
-                  href="https://www.instagram.com/_samuelgaldino/" 
+                  href="https://www.instagram.com/osamuelgaldino_/" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--secondary)] transition-colors flex items-center gap-1"
@@ -162,7 +162,7 @@ export function Layout() {
               Controle Comercial
             </Link>
             <a 
-              href="https://www.instagram.com/_samuelgaldino/" 
+              href="https://www.instagram.com/osamuelgaldino_/" 
               target="_blank" 
               rel="noopener noreferrer"
               className="p-3.5 rounded-xl bg-[var(--card)] text-base font-medium text-[var(--foreground)] flex items-center gap-2"
@@ -337,13 +337,13 @@ export function Layout() {
 
         <div className="p-4 border-t border-[var(--border)] space-y-4">
           <a 
-            href="https://www.instagram.com/_samuelgaldino/" 
+            href="https://www.instagram.com/osamuelgaldino_/" 
             target="_blank" 
             rel="noopener noreferrer"
             className="flex items-center gap-3 px-3 py-2.5 text-[var(--muted-foreground)] hover:text-[var(--secondary)] hover:bg-[var(--muted)] rounded-md transition-colors"
           >
             <Instagram size={18} />
-            <span className="font-medium text-sm">@_samuelgaldino</span>
+            <span className="font-medium text-sm">@osamuelgaldino_</span>
           </a>
           
           <div className="flex items-center justify-between px-2 pt-2 border-t border-[var(--border)]">
