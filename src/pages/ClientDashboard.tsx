@@ -82,7 +82,7 @@ const getModuleImage = (title: string, index: number) => {
   const normalized = title.toLowerCase();
   
   if (normalized.includes('comece') || normalized.includes('boas') || normalized.includes('introdu') || normalized.includes('primeir')) {
-    return 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
+    return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80';
   }
   if (normalized.includes('venda') || normalized.includes('comercial') || normalized.includes('estrutura') || normalized.includes('funil')) {
     return 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=600&q=80';
@@ -95,7 +95,7 @@ const getModuleImage = (title: string, index: number) => {
   }
 
   const sampleImages = [
-    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80',
     'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=600&q=80',
     'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80',
     'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80',
@@ -138,7 +138,7 @@ export function ClientDashboard() {
     title: 'Biblioteca de Links',
     desc: 'Acesse o acervo completo de planilhas e arquivos do consultor',
     url: '/library',
-    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80',
     enabled: true
   });
   const [bannerSettings, setBannerSettings] = useState<{
@@ -160,7 +160,7 @@ export function ClientDashboard() {
           title: data.links_card_title || 'Biblioteca de Links',
           desc: data.links_card_desc || 'Acesse o acervo completo de planilhas e arquivos do consultor',
           url: data.links_card_url || '/library',
-          image: data.links_card_image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+          image: data.links_card_image || 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80',
           enabled: data.links_card_enabled !== 'false'
         });
         setBannerSettings({
@@ -243,13 +243,13 @@ export function ClientDashboard() {
           textHover: 'group-hover:text-emerald-400',
           textAccent: 'text-emerald-400'
         };
-      default: // default olive green (#556b2f)
+      default: // luminous emerald green
         return {
-          cardBorder: 'border-[var(--secondary)]/35 hover:shadow-[0_0_25px_rgba(85,107,47,0.3)]',
-          iconBox: 'bg-[var(--secondary)]/20 border-[var(--secondary)]/35 text-[#8fae53]',
-          badge: 'text-[#8fae53] bg-[var(--secondary)]/15 border-[var(--secondary)]/25',
-          textHover: 'group-hover:text-[#8fae53]',
-          textAccent: 'text-[#8fae53]'
+          cardBorder: 'border-green-500/30 hover:shadow-[0_0_25px_rgba(34,197,94,0.28)]',
+          iconBox: 'bg-green-500/15 border-green-500/35 text-green-400',
+          badge: 'text-green-400 bg-green-500/15 border-green-500/30',
+          textHover: 'group-hover:text-green-400',
+          textAccent: 'text-green-400'
         };
     }
   };
@@ -370,7 +370,7 @@ export function ClientDashboard() {
 
   if (loading) {
     return (
-      <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] flex items-center justify-center font-mono text-xs tracking-widest uppercase">
+      <div className="bg-[#050505] text-white min-h-[calc(100vh-4rem)] flex items-center justify-center font-mono text-xs tracking-widest uppercase">
         <div className="flex flex-col items-center gap-4">
           <div className="w-8 h-8 border-2 border-[var(--secondary)] border-t-transparent rounded-full animate-spin"></div>
           <span>Carregando plataforma...</span>
@@ -380,13 +380,13 @@ export function ClientDashboard() {
   }
 
   return (
-    <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] pb-24 sm:pb-20 select-none overflow-x-clip">
+    <div className="bg-[#050505] text-white min-h-[calc(100vh-4rem)] pb-24 sm:pb-20 select-none overflow-x-clip">
       {activeCourse ? (
         <>
           {/* Static Clickable Hero Banner Image */}
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 md:pt-8">
             {(() => {
-              const desktopImg = bannerSettings.url || activeCourse?.image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=80';
+              const desktopImg = bannerSettings.url || activeCourse?.image_url || 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1920&q=80';
               const mobileImg = bannerSettings.mobileUrl || desktopImg;
               const bannerLink = bannerSettings.link;
 
@@ -405,8 +405,8 @@ export function ClientDashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
                   onClick={handleBannerClick}
-                  className={`relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#080c14] shadow-2xl transition-all duration-300 group ${
-                    bannerLink ? 'cursor-pointer hover:border-[var(--secondary)]/55 hover:shadow-[0_0_35px_rgba(85,107,47,0.32)]' : ''
+                  className={`relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#080a09] shadow-2xl transition-all duration-300 group ${
+                    bannerLink ? 'cursor-pointer hover:border-green-500/50 hover:shadow-[0_0_32px_rgba(34,197,94,0.28)]' : ''
                   }`}
                 >
                   <img
@@ -453,7 +453,7 @@ export function ClientDashboard() {
               {loadingDetail ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                   {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="h-[210px] sm:h-[250px] lg:h-[280px] bg-[#0e121a] rounded-xl border border-white/5 animate-pulse" />
+                    <div key={i} className="h-[210px] sm:h-[250px] lg:h-[280px] bg-[#0b0e0c] rounded-xl border border-white/5 animate-pulse" />
                   ))}
                 </div>
               ) : activeCourseDetail && activeCourseDetail.modules && activeCourseDetail.modules.length > 0 ? (
@@ -470,9 +470,9 @@ export function ClientDashboard() {
                         transition={{ duration: 0.4, delay: index * 0.05 }}
                         whileHover={{ y: -6 }}
                         onClick={() => handleModuleClick(mod)}
-                        className={`group cursor-pointer relative rounded-xl flex flex-col justify-end p-4 sm:p-5 h-[210px] sm:h-[250px] lg:h-[280px] bg-[#0e121a] overflow-hidden border transition-all duration-300 ${
+                        className={`group cursor-pointer relative rounded-xl flex flex-col justify-end p-4 sm:p-5 h-[210px] sm:h-[250px] lg:h-[280px] bg-[#0b0e0c] overflow-hidden border transition-all duration-300 ${
                           isHighlighted 
-                            ? 'border-[var(--secondary)]/40 shadow-lg shadow-[var(--secondary)]/5' 
+                            ? 'border-green-500/40 shadow-lg shadow-green-500/10' 
                             : 'border-white/5 hover:border-white/15'
                         }`}
                       >
@@ -487,10 +487,10 @@ export function ClientDashboard() {
                               className="absolute inset-0 w-full h-full pointer-events-none"
                               imgClassName="w-full h-full object-cover opacity-60 group-hover:scale-105 group-hover:opacity-75 transition-all duration-700"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#05070a] via-[#05070a]/30 to-transparent pointer-events-none z-10" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/30 to-transparent pointer-events-none z-10" />
                           </>
                         ) : (
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#131924]">
+                          <div className="absolute inset-0 flex items-center justify-center bg-[#111613]">
                             <span className="text-4xl text-white/10 group-hover:text-white/20 transition-colors">🖼️</span>
                           </div>
                         )}
@@ -498,10 +498,10 @@ export function ClientDashboard() {
                         <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-20" />
 
                         <div className="relative z-10 space-y-1.5 text-left">
-                          <span className="text-[10px] uppercase font-bold tracking-widest text-[var(--secondary)] font-mono">
+                          <span className="text-[10px] uppercase font-bold tracking-widest text-[#22c55e] font-mono">
                             Módulo {index + 1}
                           </span>
-                          <h3 className="font-extrabold text-white text-base md:text-lg leading-snug group-hover:text-[var(--secondary)] transition-colors select-none">
+                          <h3 className="font-extrabold text-white text-base md:text-lg leading-snug group-hover:text-green-400 transition-colors select-none">
                             {mod.title}
                           </h3>
                           <p className="text-[11px] text-white/50 leading-relaxed font-mono">
@@ -510,14 +510,14 @@ export function ClientDashboard() {
                         </div>
 
                         {isHighlighted && (
-                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#556b2f] to-[#87a94c] z-10" />
+                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#16a34a] to-[#4ade80] shadow-[0_0_12px_rgba(34,197,94,0.45)] z-10" />
                         )}
                       </motion.div>
                     );
                   })}
                 </div>
               ) : (
-                <div className="p-8 rounded-xl bg-[#0e121a] border border-white/5 text-center text-white/40 text-sm font-light italic">
+                <div className="p-8 rounded-xl bg-[#0b0e0c] border border-white/5 text-center text-white/40 text-sm font-light italic">
                   Este curso não possui módulos definidos ainda.
                 </div>
               )}
@@ -553,7 +553,7 @@ export function ClientDashboard() {
                           navigate(link.url);
                         }
                       }}
-                      className={`group cursor-pointer relative rounded-2xl overflow-hidden bg-[#0e121a] border ${theme.cardBorder} p-5 sm:p-6 flex flex-col justify-between space-y-4 transition-all duration-300 min-h-[180px] sm:min-h-[200px]`}
+                      className={`group cursor-pointer relative rounded-2xl overflow-hidden bg-[#0b0e0c] border ${theme.cardBorder} p-5 sm:p-6 flex flex-col justify-between space-y-4 transition-all duration-300 min-h-[180px] sm:min-h-[200px]`}
                     >
                       {link.image_url && (
                         <div className="aspect-video w-full rounded-xl overflow-hidden bg-black/40 border border-white/10 mb-1">
@@ -603,7 +603,7 @@ export function ClientDashboard() {
             {continueInfo && (
               <div className="space-y-5 sm:space-y-6">
                 <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#7a9a43] shadow-[0_0_10px_rgba(85,107,47,0.65)] animate-pulse shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-green-400 shadow-[0_0_12px_rgba(34,197,94,0.7)] animate-pulse shrink-0" />
                   Continuar Assistindo
                 </h2>
                 
@@ -612,9 +612,9 @@ export function ClientDashboard() {
                   animate={{ opacity: 1, scale: 1 }}
                   whileHover={{ y: -4 }}
                   onClick={() => handleStartLesson(continueInfo.lesson, activeCourse.id)}
-                  className="group cursor-pointer w-full max-w-xl relative rounded-xl overflow-hidden bg-[#0e121a] border border-white/5 hover:border-[var(--secondary)]/30 transition-all duration-300 p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4"
+                  className="group cursor-pointer w-full max-w-xl relative rounded-xl overflow-hidden bg-[#0b0e0c] border border-white/5 hover:border-green-500/35 transition-all duration-300 p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4"
                 >
-                  <div className="w-24 sm:w-32 shrink-0 aspect-[16/10] bg-[#1a2333] rounded-lg overflow-hidden relative">
+                  <div className="w-24 sm:w-32 shrink-0 aspect-[16/10] bg-[#141a16] rounded-lg overflow-hidden relative">
                     <OptimizedImage
                       src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=300&q=80"
                       alt="Continuar"
@@ -665,9 +665,9 @@ export function ClientDashboard() {
                     >
                       <div
                         onClick={() => handleSelectCourse(other)}
-                        className="group cursor-pointer flex flex-col h-full bg-[#0e121a] rounded-xl overflow-hidden border border-white/5 hover:border-white/10 transition-all duration-300 relative"
+                        className="group cursor-pointer flex flex-col h-full bg-[#0b0e0c] rounded-xl overflow-hidden border border-white/5 hover:border-white/10 transition-all duration-300 relative"
                       >
-                        <div className="aspect-video w-full relative overflow-hidden bg-[#161c26]">
+                        <div className="aspect-video w-full relative overflow-hidden bg-[#121714]">
                           {other.image_url ? (
                             <OptimizedImage
                               src={other.image_url}
@@ -746,7 +746,7 @@ export function ClientDashboard() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-[#0e121a] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-white/10 my-4 max-h-[90vh] overflow-y-auto"
+              className="bg-[#0b0e0c] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-white/10 my-4 max-h-[90vh] overflow-y-auto"
             >
               <div className="p-6 text-center">
                 <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/5 text-white/50 text-xl">

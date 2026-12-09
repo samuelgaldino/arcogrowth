@@ -199,18 +199,18 @@ export function LibraryPage() {
   });
 
   return (
-    <div className="bg-[#05070a] text-white min-h-[calc(100vh-4rem)] pb-24 sm:pb-20 select-none overflow-x-clip">
+    <div className="bg-[#050505] text-white min-h-[calc(100vh-4rem)] pb-24 sm:pb-20 select-none overflow-x-clip">
       {/* Banner / Header */}
-      <div className="relative py-10 sm:py-16 md:py-24 bg-[#080c14] overflow-hidden border-b border-[#556b2f]/30 flex flex-col items-center justify-center text-center">
-        {/* Ambient Olive Green glow sphere */}
-        <div className="absolute w-[500px] h-[500px] bg-[#556b2f]/20 blur-[120px] rounded-full pointer-events-none -top-32 left-1/2 -translate-x-1/2" />
+      <div className="relative py-10 sm:py-16 md:py-24 bg-[#070b08] overflow-hidden border-b border-green-500/25 flex flex-col items-center justify-center text-center">
+        {/* Ambient Luminous Green glow sphere */}
+        <div className="absolute w-[500px] h-[500px] bg-[#22c55e]/15 blur-[130px] rounded-full pointer-events-none -top-32 left-1/2 -translate-x-1/2" />
 
         <div className="relative z-10 max-w-4xl px-4 sm:px-6">
-          <span className="text-[10px] md:text-xs font-bold text-[#8fae53] tracking-[0.2em] sm:tracking-[0.25em] uppercase font-mono mb-3 animate-pulse flex items-center justify-center gap-2">
+          <span className="text-[10px] md:text-xs font-bold text-green-400 tracking-[0.2em] sm:tracking-[0.25em] uppercase font-mono mb-3 animate-pulse flex items-center justify-center gap-2">
             <FolderSymlink size={16} className="shrink-0" />
             Acervo Exclusivo de Recursos
           </span>
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-wider sm:tracking-[0.15em] uppercase text-white drop-shadow-[0_0_20px_rgba(85,107,47,0.45)] leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-wider sm:tracking-[0.15em] uppercase text-white drop-shadow-[0_0_20px_rgba(34,197,94,0.35)] leading-tight">
             Biblioteca de Arquivos & Links
           </h1>
           <p className="text-xs md:text-sm text-[var(--muted-foreground)] tracking-normal sm:tracking-widest uppercase mt-3 sm:mt-4 max-w-2xl mx-auto leading-relaxed opacity-80 font-mono">
@@ -227,10 +227,10 @@ export function LibraryPage() {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-wider text-white/95 flex items-center gap-2.5 uppercase font-sans">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#7d9c45] shadow-[0_0_10px_rgba(85,107,47,0.7)] animate-pulse shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-green-400 shadow-[0_0_12px_rgba(34,197,94,0.75)] animate-pulse shrink-0" />
               Ferramentas Principais
             </h2>
-            <span className="text-xs font-mono text-[#97b85d] bg-[#556b2f]/15 border border-[#556b2f]/30 px-3 py-1 rounded-full uppercase tracking-wider sm:tracking-widest flex items-center gap-1.5 w-fit">
+            <span className="text-xs font-mono text-green-400 bg-green-500/12 border border-green-500/30 px-3 py-1 rounded-full uppercase tracking-wider sm:tracking-widest flex items-center gap-1.5 w-fit">
               <Sparkles size={13} />
               Sistemas Internos
             </span>
@@ -242,20 +242,20 @@ export function LibraryPage() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ y: -4 }}
-              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#12170c] via-[#0d1109] to-[#141a0d] border border-[#556b2f]/40 hover:border-[#7d9c45] transition-all duration-500 p-5 sm:p-6 shadow-xl shadow-[#556b2f]/10 hover:shadow-[#556b2f]/25 flex flex-col justify-between gap-5 sm:gap-6"
+              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0b120d] via-[#070b08] to-[#0c140e] border border-green-500/30 hover:border-green-400/70 transition-all duration-500 p-5 sm:p-6 shadow-xl shadow-green-500/10 hover:shadow-green-500/20 flex flex-col justify-between gap-5 sm:gap-6"
             >
-              <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-[#7d9c45]/15 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
+              <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-green-400/15 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
 
               <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 z-10">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-[#556b2f]/30 to-[#6d8a3c]/40 border border-[#7d9c45]/40 flex items-center justify-center text-[#9fc263] shadow-lg shadow-[#556b2f]/20 group-hover:scale-105 transition-transform duration-500">
-                  <Calculator className="w-6 h-6 sm:w-7 sm:h-7 text-[#a3c667] drop-shadow-[0_0_12px_rgba(85,107,47,0.8)]" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-green-500/20 to-emerald-500/30 border border-green-400/40 flex items-center justify-center text-green-400 shadow-lg shadow-green-500/20 group-hover:scale-105 transition-transform duration-500">
+                  <Calculator className="w-6 h-6 sm:w-7 sm:h-7 text-green-400 drop-shadow-[0_0_12px_rgba(34,197,94,0.65)]" />
                 </div>
 
                 <div className="space-y-1 text-left">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#97b85d] font-mono bg-[#556b2f]/15 px-2.5 py-0.5 rounded border border-[#556b2f]/30 inline-block">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-green-400 font-mono bg-green-500/12 px-2.5 py-0.5 rounded border border-green-500/30 inline-block">
                     SISTEMA EXTERNO
                   </span>
-                  <h3 className="text-lg md:text-xl font-black text-white group-hover:text-[#9fc263] transition-colors tracking-tight">
+                  <h3 className="text-lg md:text-xl font-black text-white group-hover:text-green-400 transition-colors tracking-tight">
                     Calculadora de Metas
                   </h3>
                   <p className="text-xs text-white/70 leading-relaxed">
@@ -269,7 +269,7 @@ export function LibraryPage() {
                   href="https://calculadora.samuelgaldinoads.com.br/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-[#556b2f] to-[#6b873b] hover:from-[#657f38] hover:to-[#789643] text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-lg shadow-[#556b2f]/30 hover:shadow-[#556b2f]/45 hover:scale-[1.01] transition-all duration-300 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-[#16a34a] to-[#22c55e] hover:from-[#18b853] hover:to-[#4ade80] text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-[0_0_20px_rgba(34,197,94,0.3)] hover:shadow-[0_0_28px_rgba(34,197,94,0.45)] hover:scale-[1.01] transition-all duration-300 cursor-pointer"
                 >
                   <span>Acessar Calculadora</span>
                   <ExternalLink size={15} className="shrink-0" />
@@ -283,20 +283,20 @@ export function LibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ y: -4 }}
               transition={{ delay: 0.05 }}
-              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#12170c] via-[#0d1109] to-[#141a0d] border border-[#556b2f]/40 hover:border-[#7d9c45] transition-all duration-500 p-5 sm:p-6 shadow-xl shadow-[#556b2f]/10 hover:shadow-[#556b2f]/25 flex flex-col justify-between gap-5 sm:gap-6"
+              className="group relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0b120d] via-[#070b08] to-[#0c140e] border border-green-500/30 hover:border-green-400/70 transition-all duration-500 p-5 sm:p-6 shadow-xl shadow-green-500/10 hover:shadow-green-500/20 flex flex-col justify-between gap-5 sm:gap-6"
             >
-              <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-[#7d9c45]/15 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
+              <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-green-400/15 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
 
               <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 z-10">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-[#556b2f]/30 to-[#6d8a3c]/40 border border-[#7d9c45]/40 flex items-center justify-center text-[#9fc263] shadow-lg shadow-[#556b2f]/20 group-hover:scale-105 transition-transform duration-500">
-                  <Table className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-[0_0_12px_#556b2f]" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-green-500/20 to-emerald-500/30 border border-green-400/40 flex items-center justify-center text-green-400 shadow-lg shadow-green-500/20 group-hover:scale-105 transition-transform duration-500">
+                  <Table className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-[0_0_12px_rgba(34,197,94,0.7)]" />
                 </div>
 
                 <div className="space-y-1 text-left">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#97b85d] font-mono bg-[#556b2f]/15 px-2.5 py-0.5 rounded border border-[#556b2f]/30 inline-block">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-green-400 font-mono bg-green-500/12 px-2.5 py-0.5 rounded border border-green-500/30 inline-block">
                     SISTEMA INTEGRADO
                   </span>
-                  <h3 className="text-lg md:text-xl font-black text-white group-hover:text-[#9fc263] transition-colors tracking-tight">
+                  <h3 className="text-lg md:text-xl font-black text-white group-hover:text-green-400 transition-colors tracking-tight">
                     Controle Comercial
                   </h3>
                   <p className="text-xs text-white/70 leading-relaxed">
@@ -308,7 +308,7 @@ export function LibraryPage() {
               <div className="z-10 pt-1 sm:pt-2">
                 <Link
                   to="/tracker"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-lg shadow-[var(--secondary)]/25 hover:shadow-[var(--secondary)]/40 hover:scale-[1.01] transition-all duration-300 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-[#16a34a] to-[#22c55e] hover:from-[#18b853] hover:to-[#4ade80] text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-[0_0_20px_rgba(34,197,94,0.3)] hover:shadow-[0_0_28px_rgba(34,197,94,0.45)] hover:scale-[1.01] transition-all duration-300 cursor-pointer"
                 >
                   <span>Abrir Controle Comercial</span>
                   <Table size={15} className="shrink-0" />
@@ -345,7 +345,7 @@ export function LibraryPage() {
           </div>
 
           {/* Search and Category Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 bg-[#0e121a] p-3 rounded-xl border border-white/5">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 bg-[#0b0e0c] p-3 rounded-xl border border-white/5">
             <div className="relative w-full sm:w-72">
               <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
               <input
@@ -353,7 +353,7 @@ export function LibraryPage() {
                 placeholder="Buscar links..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full bg-[#131924] border border-white/10 rounded-lg pl-10 pr-4 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[var(--secondary)]"
+                className="w-full bg-[#111613] border border-white/10 rounded-lg pl-10 pr-4 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[var(--secondary)]"
               />
             </div>
 
@@ -366,7 +366,7 @@ export function LibraryPage() {
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                       selectedCategory === cat
                         ? 'bg-[var(--secondary)] text-white font-bold shadow-md shadow-[var(--secondary)]/20'
-                        : 'bg-[#131924] text-white/60 hover:text-white hover:bg-white/5'
+                        : 'bg-[#111613] text-white/60 hover:text-white hover:bg-white/5'
                     }`}
                   >
                     {cat}
@@ -380,7 +380,7 @@ export function LibraryPage() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3].map(i => (
-                <div key={i} className="h-44 bg-[#0e121a] rounded-xl border border-white/5 animate-pulse" />
+                <div key={i} className="h-44 bg-[#0b0e0c] rounded-xl border border-white/5 animate-pulse" />
               ))}
             </div>
           ) : filteredLinks.length > 0 ? (
@@ -392,7 +392,7 @@ export function LibraryPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
                   whileHover={{ y: -4 }}
-                  className="group relative rounded-xl bg-[#0e121a] border border-white/5 hover:border-[var(--secondary)]/40 transition-all duration-300 p-5 flex flex-col justify-between overflow-hidden shadow-lg"
+                  className="group relative rounded-xl bg-[#0b0e0c] border border-white/5 hover:border-[var(--secondary)]/40 transition-all duration-300 p-5 flex flex-col justify-between overflow-hidden shadow-lg"
                 >
                   {/* Hover shine effect */}
                   <div className="absolute inset-0 w-[200%] h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-[25deg] -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none" />
@@ -404,7 +404,7 @@ export function LibraryPage() {
                       </span>
 
                       {user?.role === 'ADMIN' && (
-                        <div className="flex items-center gap-1 bg-[#131924] p-1 rounded-lg border border-white/5">
+                        <div className="flex items-center gap-1 bg-[#111613] p-1 rounded-lg border border-white/5">
                           <button
                             onClick={() => handleOpenEditModal(link)}
                             className="p-1 text-white/60 hover:text-[var(--secondary)] transition-colors"
@@ -424,7 +424,7 @@ export function LibraryPage() {
                     </div>
 
                     {link.image_url && (
-                      <div className="w-full h-32 rounded-lg overflow-hidden bg-[#131924]">
+                      <div className="w-full h-32 rounded-lg overflow-hidden bg-[#111613]">
                         <OptimizedImage
                           src={link.image_url}
                           alt={link.title}
@@ -469,7 +469,7 @@ export function LibraryPage() {
               ))}
             </div>
           ) : (
-            <div className="p-12 text-center rounded-2xl bg-[#0e121a] border border-white/5 text-white/40 space-y-2">
+            <div className="p-12 text-center rounded-2xl bg-[#0b0e0c] border border-white/5 text-white/40 space-y-2">
               <Bookmark size={32} className="mx-auto opacity-30" />
               <p className="text-sm font-light">Nenhum link adicional encontrado nesta categoria.</p>
             </div>
@@ -487,7 +487,7 @@ export function LibraryPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#0e121a] border border-white/10 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative text-left my-4 max-h-[90vh] overflow-y-auto"
+              className="bg-[#0b0e0c] border border-white/10 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative text-left my-4 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5 sm:mb-6">
                 <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
@@ -522,7 +522,7 @@ export function LibraryPage() {
                     placeholder="Ex: Planilha de Projeção de Metas"
                     value={formData.title}
                     onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                    className="w-full bg-[#131924] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    className="w-full bg-[#111613] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                   />
                 </div>
 
@@ -536,7 +536,7 @@ export function LibraryPage() {
                     placeholder="Ex: https://drive.google.com/..."
                     value={formData.url}
                     onChange={e => setFormData(prev => ({ ...prev, url: e.target.value }))}
-                    className="w-full bg-[#131924] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    className="w-full bg-[#111613] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                   />
                 </div>
 
@@ -549,7 +549,7 @@ export function LibraryPage() {
                     placeholder="Ex: Ferramentas, Planilhas, Templates, Documentos"
                     value={formData.category}
                     onChange={e => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                    className="w-full bg-[#131924] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    className="w-full bg-[#111613] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                   />
                 </div>
 
@@ -562,7 +562,7 @@ export function LibraryPage() {
                     placeholder="Descreva para o aluno do que se trata este recurso..."
                     value={formData.description}
                     onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    className="w-full bg-[#131924] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    className="w-full bg-[#111613] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                   />
                 </div>
 
@@ -576,7 +576,7 @@ export function LibraryPage() {
                       placeholder="URL da imagem ou faça upload ao lado"
                       value={formData.image_url}
                       onChange={e => setFormData(prev => ({ ...prev, image_url: e.target.value }))}
-                      className="flex-1 bg-[#131924] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                      className="flex-1 bg-[#111613] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                     />
                     <label className="cursor-pointer bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-lg text-xs font-medium flex items-center justify-center whitespace-nowrap transition-colors">
                       {uploadingImage ? 'Enviando...' : 'Upload'}

@@ -779,7 +779,7 @@ export function AdminCourseDetails() {
                     <button
                       onClick={() => cancelReorder(module.id)}
                       disabled={savingLessonOrders[module.id]}
-                      className="px-2.5 py-1 bg-slate-500 hover:bg-slate-600 text-white text-xs font-semibold rounded-md transition-colors disabled:opacity-50"
+                      className="px-2.5 py-1 bg-zinc-600 hover:bg-zinc-700 text-white text-xs font-semibold rounded-md transition-colors disabled:opacity-50"
                     >
                       Descartar
                     </button>

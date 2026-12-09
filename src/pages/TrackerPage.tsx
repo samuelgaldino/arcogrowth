@@ -458,7 +458,7 @@ export function TrackerPage() {
       </AnimatePresence>
 
       {/* TOP HEADER & MONTH SELECTOR */}
-      <div className="flex flex-col gap-4 sm:gap-5 rounded-2xl border border-white/10 bg-[#0E121A]/80 p-4 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-4 sm:gap-5 rounded-2xl border border-white/10 bg-[#0b0e0c]/80 p-4 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
           <div className="flex items-start sm:items-center gap-3">
             <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#F59E0B] shadow-[0_0_15px_rgba(245,158,11,0.15)]">
@@ -468,7 +468,7 @@ export function TrackerPage() {
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-2 sm:gap-2.5">
                 Controle Comercial
                 {isAdminView && (
-                  <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#556b2f]/20 text-[#97b85d] border border-[#556b2f]/40">
+                  <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/35">
                     Visão Gestor
                   </span>
                 )}
@@ -521,7 +521,7 @@ export function TrackerPage() {
       {/* ADMIN TABS SWITCH (Turma vs Lançamento Próprio) */}
       {isAdminView && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
-          <div className="w-full sm:w-auto flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 bg-[#0E121A] p-1.5 rounded-xl border border-white/10">
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 bg-[#0b0e0c] p-1.5 rounded-xl border border-white/10">
             <button
               onClick={() => setAdminTab('TURMA')}
               className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
@@ -560,12 +560,12 @@ export function TrackerPage() {
           {/* Big Numbers Global Overview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* 1. Leads */}
-            <div className="relative rounded-2xl bg-[#0E121A] border border-[#556b2f]/40 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
+            <div className="relative rounded-2xl bg-[#0b0e0c] border border-green-500/35 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#97b85d]">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-green-400">
                   Total de Leads
                 </span>
-                <div className="w-10 h-10 rounded-xl bg-[#556b2f]/20 border border-[#556b2f]/35 flex items-center justify-center text-[#97b85d]">
+                <div className="w-10 h-10 rounded-xl bg-green-500/15 border border-green-500/35 flex items-center justify-center text-green-400">
                   <Users size={20} />
                 </div>
               </div>
@@ -578,12 +578,12 @@ export function TrackerPage() {
             </div>
 
             {/* 2. Reuniões */}
-            <div className="relative rounded-2xl bg-[#0E121A] border border-[#6d8a3c]/35 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
+            <div className="relative rounded-2xl bg-[#0b0e0c] border border-emerald-500/35 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#a8c96e]">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
                   Total de Reuniões
                 </span>
-                <div className="w-10 h-10 rounded-xl bg-[#6d8a3c]/15 border border-[#6d8a3c]/30 flex items-center justify-center text-[#a8c96e]">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                   <Calendar size={20} />
                 </div>
               </div>
@@ -591,7 +591,7 @@ export function TrackerPage() {
                 <div className="text-3xl font-black tracking-tight text-white font-mono">
                   {adminSummary.total_meetings.toLocaleString('pt-BR')}
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#556b2f]/20 text-[#a8c96e] text-[11px] font-semibold border border-[#556b2f]/35">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold border border-emerald-500/35">
                   <Zap size={11} />
                   <span>Conv. Lead → Reunião: {formatPercent(adminSummary.conversion_lead_to_meeting)}</span>
                 </div>
@@ -599,7 +599,7 @@ export function TrackerPage() {
             </div>
 
             {/* 3. Vendas Fechadas */}
-            <div className="relative rounded-2xl bg-[#0E121A] border border-amber-500/20 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
+            <div className="relative rounded-2xl bg-[#0b0e0c] border border-amber-500/20 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#F59E0B]">
                   Vendas / Cotas
@@ -620,7 +620,7 @@ export function TrackerPage() {
             </div>
 
             {/* 4. Volume Total Vendido */}
-            <div className="relative rounded-2xl bg-[#0E121A] border border-emerald-500/20 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
+            <div className="relative rounded-2xl bg-[#0b0e0c] border border-emerald-500/20 p-5 space-y-3 overflow-hidden shadow-xl shadow-black/20">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
                   Volume Vendido (Turma)
@@ -641,7 +641,7 @@ export function TrackerPage() {
           </div>
 
           {/* Meta Total da Turma Progress Banner */}
-          <div className="rounded-2xl bg-gradient-to-r from-[#0E121A] via-[#131924] to-[#0E121A] border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl">
+          <div className="rounded-2xl bg-gradient-to-r from-[#0b0e0c] via-[#111613] to-[#0b0e0c] border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <Trophy size={18} className="text-[#F59E0B]" />
@@ -676,9 +676,9 @@ export function TrackerPage() {
           </div>
 
           {/* Tabela de Resultados por Aluno */}
-          <div className="rounded-2xl bg-[#0E121A] border border-white/10 overflow-hidden shadow-2xl">
+          <div className="rounded-2xl bg-[#0b0e0c] border border-white/10 overflow-hidden shadow-2xl">
             {/* Table Header & Search Bar */}
-            <div className="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#131924]/60">
+            <div className="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111613]/60">
               <div className="space-y-1 min-w-0">
                 <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
                   <Briefcase size={18} className="text-[#F59E0B] shrink-0" />
@@ -807,7 +807,7 @@ export function TrackerPage() {
                           <div className="text-white/40 text-[10px]">Reuniões</div>
                           <div className="font-bold text-white mt-0.5">
                             {meetings.toLocaleString('pt-BR')}{' '}
-                            <span className="text-[10px] text-[#97b85d] font-semibold">({formatPercent(convLeadMeeting)})</span>
+                            <span className="text-[10px] text-green-400 font-semibold">({formatPercent(convLeadMeeting)})</span>
                           </div>
                         </div>
                         <div className="rounded-lg bg-black/25 border border-white/5 px-2.5 py-2">
@@ -968,7 +968,7 @@ export function TrackerPage() {
                           {/* Reuniões */}
                           <td className="py-3.5 px-4 font-mono">
                             <div className="font-bold text-white">{meetings.toLocaleString('pt-BR')}</div>
-                            <div className="text-[10px] text-[#97b85d] font-semibold">
+                            <div className="text-[10px] text-green-400 font-semibold">
                               {formatPercent(convLeadMeeting)} conv.
                             </div>
                           </td>
@@ -1057,7 +1057,7 @@ export function TrackerPage() {
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative rounded-3xl bg-gradient-to-br from-[#0E121A] via-[#131924] to-[#0B0E14] border border-amber-500/20 p-5 sm:p-7 space-y-6 shadow-2xl shadow-black/40 overflow-hidden group"
+            className="relative rounded-3xl bg-gradient-to-br from-[#0b0e0c] via-[#111613] to-[#070908] border border-amber-500/20 p-5 sm:p-7 space-y-6 shadow-2xl shadow-black/40 overflow-hidden group"
           >
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#F59E0B]/10 rounded-full blur-3xl pointer-events-none" />
@@ -1176,13 +1176,13 @@ export function TrackerPage() {
             {/* Card 1: Leads */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-[#556b2f]/40 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0b0e0c] border border-green-500/35 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-[#556b2f]/20 border border-[#556b2f]/35 flex items-center justify-center text-[#97b85d]">
+                <div className="w-12 h-12 rounded-xl bg-green-500/15 border border-green-500/35 flex items-center justify-center text-green-400">
                   <Users size={24} />
                 </div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#556b2f]/20 text-[#97b85d] border border-[#556b2f]/35">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/35">
                   Captação
                 </span>
               </div>
@@ -1202,13 +1202,13 @@ export function TrackerPage() {
             {/* Card 2: Reuniões */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-[#6d8a3c]/35 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0b0e0c] border border-emerald-500/35 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-[#6d8a3c]/15 border border-[#6d8a3c]/30 flex items-center justify-center text-[#a8c96e]">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                   <Calendar size={24} />
                 </div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#6d8a3c]/15 text-[#a8c96e] border border-[#6d8a3c]/30">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                   Apresentação
                 </span>
               </div>
@@ -1222,7 +1222,7 @@ export function TrackerPage() {
 
               <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-white/40">Conversão Lead → Reunião</span>
-                <span className="font-bold text-[#a8c96e] bg-[#556b2f]/20 px-2 py-0.5 rounded border border-[#556b2f]/35">
+                <span className="font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/35">
                   {formatPercent(clientConversionLeadMeeting)}
                 </span>
               </div>
@@ -1231,7 +1231,7 @@ export function TrackerPage() {
             {/* Card 3: Vendas Fechadas */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-amber-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0b0e0c] border border-amber-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#F59E0B]">
@@ -1260,7 +1260,7 @@ export function TrackerPage() {
             {/* Card 4: Volume Vendido */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-2xl bg-[#0E121A] border border-emerald-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
+              className="rounded-2xl bg-[#0b0e0c] border border-emerald-500/20 p-4 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl shadow-black/20"
             >
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
@@ -1299,10 +1299,10 @@ export function TrackerPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0E121A] border border-amber-500/30 rounded-2xl w-full max-w-lg my-auto max-h-[90vh] overflow-y-auto shadow-2xl shadow-black/80"
+              className="bg-[#0b0e0c] border border-amber-500/30 rounded-2xl w-full max-w-lg my-auto max-h-[90vh] overflow-y-auto shadow-2xl shadow-black/80"
             >
               {/* Modal Header */}
-              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#111613]">
                 <div className="min-w-0 pr-2">
                   <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
                     <Plus className="text-[#F59E0B] shrink-0" size={20} />
@@ -1375,7 +1375,7 @@ export function TrackerPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   {/* Leads */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono font-bold text-[#97b85d] uppercase tracking-wider flex items-center justify-between">
+                    <label className="text-xs font-mono font-bold text-green-400 uppercase tracking-wider flex items-center justify-between">
                       <span>Leads</span>
                       {updateMode === 'INCREMENT' && (
                         <span className="text-[10px] text-white/40">Atual: {clientMetric.leads_count}</span>
@@ -1387,13 +1387,13 @@ export function TrackerPage() {
                       placeholder={updateMode === 'INCREMENT' ? '+ Ex: 5' : String(clientMetric.leads_count)}
                       value={leadsInput}
                       onChange={e => setLeadsInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#556b2f]"
+                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-green-500/60"
                     />
                   </div>
 
                   {/* Reuniões */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono font-bold text-[#a8c96e] uppercase tracking-wider flex items-center justify-between">
+                    <label className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
                       <span>Reuniões</span>
                       {updateMode === 'INCREMENT' && (
                         <span className="text-[10px] text-white/40">Atual: {clientMetric.meetings_count}</span>
@@ -1405,7 +1405,7 @@ export function TrackerPage() {
                       placeholder={updateMode === 'INCREMENT' ? '+ Ex: 1' : String(clientMetric.meetings_count)}
                       value={meetingsInput}
                       onChange={e => setMeetingsInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#6d8a3c]"
+                      className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-emerald-500/60"
                     />
                   </div>
 
@@ -1490,9 +1490,9 @@ export function TrackerPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0E121A] border border-amber-500/30 rounded-2xl w-full max-w-md my-auto max-h-[90vh] overflow-y-auto shadow-2xl"
+              className="bg-[#0b0e0c] border border-amber-500/30 rounded-2xl w-full max-w-md my-auto max-h-[90vh] overflow-y-auto shadow-2xl"
             >
-              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#131924]">
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#111613]">
                 <div className="min-w-0 pr-2">
                   <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
                     <Target className="text-[#F59E0B] shrink-0" size={20} />
@@ -1577,9 +1577,9 @@ export function TrackerPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0E121A] border border-white/10 rounded-2xl w-full max-w-xl my-auto max-h-[90vh] overflow-y-auto shadow-2xl"
+              className="bg-[#0b0e0c] border border-white/10 rounded-2xl w-full max-w-xl my-auto max-h-[90vh] overflow-y-auto shadow-2xl"
             >
-              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between gap-2 bg-[#131924]">
+              <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between gap-2 bg-[#111613]">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center font-bold text-amber-400 text-lg">
                     {selectedStudentDetail.name?.charAt(0).toUpperCase() || 'A'}
@@ -1624,18 +1624,18 @@ export function TrackerPage() {
                 {/* Funnel 4 Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div className="p-4 rounded-xl bg-black/20 border border-white/5 space-y-1">
-                    <span className="text-xs text-[#97b85d] font-mono font-bold">1. LEADS</span>
+                    <span className="text-xs text-green-400 font-mono font-bold">1. LEADS</span>
                     <div className="text-2xl font-black text-white font-mono">
                       {selectedStudentDetail.leads_count}
                     </div>
                   </div>
 
                   <div className="p-4 rounded-xl bg-black/20 border border-white/5 space-y-1">
-                    <span className="text-xs text-[#a8c96e] font-mono font-bold">2. REUNIÕES</span>
+                    <span className="text-xs text-emerald-400 font-mono font-bold">2. REUNIÕES</span>
                     <div className="text-2xl font-black text-white font-mono">
                       {selectedStudentDetail.meetings_count}
                     </div>
-                    <div className="text-[10px] text-[#a8c96e]/80 font-mono">
+                    <div className="text-[10px] text-emerald-400/80 font-mono">
                       Conv. {selectedStudentDetail.leads_count > 0 ? formatPercent((selectedStudentDetail.meetings_count / selectedStudentDetail.leads_count) * 100) : '0%'}
                     </div>
                   </div>

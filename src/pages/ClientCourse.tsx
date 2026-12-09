@@ -107,21 +107,20 @@ const getModuleImage = (title: string, index: number) => {
   const normalized = title.toLowerCase();
   
   if (normalized.includes('comece') || normalized.includes('boas') || normalized.includes('introdu') || normalized.includes('primeir')) {
-    return 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'; // Premium abstract cyberpunk purple/cyan wave
+    return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80';
   }
   if (normalized.includes('venda') || normalized.includes('comercial') || normalized.includes('estrutura') || normalized.includes('funil')) {
-    return 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=600&q=80'; // Black and gold dynamic network lines
+    return 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=600&q=80';
   }
   if (normalized.includes('capt') || normalized.includes('tráfego') || normalized.includes('lead') || normalized.includes('mecanismo') || normalized.includes('maquina')) {
-    return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80'; // Cyber connection glowing matrix
+    return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80';
   }
   if (normalized.includes('encerra') || normalized.includes('fim') || normalized.includes('bonus') || normalized.includes('bônus') || normalized.includes('concl') || normalized.includes('final')) {
-    return 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80'; // Cyberpunk neon portal finish
+    return 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80';
   }
 
-  // Seeding high-contrast beautiful tech patterns based on index for professional feel out of the box
   const sampleImages = [
-    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+    'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80',
     'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=600&q=80',
   ];
 
@@ -525,7 +524,7 @@ export function ClientCourse() {
             </button>
           </div>
           
-          <div className="prose prose-slate dark:prose-invert max-w-none break-words">
+          <div className="prose prose-zinc dark:prose-invert max-w-none break-words">
             {activeLesson?.content ? (
               <div className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed whitespace-pre-wrap">
                 {renderTextWithLinks(activeLesson.content)}

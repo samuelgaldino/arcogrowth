@@ -73,20 +73,20 @@ export function Login() {
       </button>
 
       {/* Left side: visual banner (Desktop only) */}
-      <div className="hidden md:flex md:w-1/2 lg:w-3/5 xl:w-[65%] relative bg-slate-950 items-center justify-center overflow-hidden border-r border-[var(--border)]">
-        {/* Subtle decorative grid overlay & gradients */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(85,107,47,0.16),transparent_50%),radial-gradient(circle_at_70%_80%,rgba(122,150,70,0.14),transparent_50%)] z-10" />
-        <div 
-          className="absolute inset-0 opacity-40 mix-blend-overlay pointer-events-none"
+      <div className="hidden md:flex md:w-1/2 lg:w-3/5 xl:w-[65%] relative bg-[#040605] items-center justify-center overflow-hidden border-r border-[var(--border)]">
+        {/* Subtle dark green ambient radial glow & fine tech grid */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-60"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
+            backgroundImage:
+              'linear-gradient(to right, rgba(34,197,94,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,197,94,0.045) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
           }}
         />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_30%,rgba(22,163,74,0.18),transparent_52%),radial-gradient(circle_at_75%_80%,rgba(6,78,59,0.22),transparent_55%)] z-10 pointer-events-none" />
         
         {/* Abstract elegant ambient graphic glowing element in bottom left */}
-        <div className="absolute -left-20 -bottom-20 w-96 h-96 rounded-full bg-[var(--secondary)]/10 blur-[100px]" />
+        <div className="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-[#22c55e]/12 blur-[110px] pointer-events-none" />
         
         {/* Hero text overlay */}
         <div className="relative z-20 text-white max-w-lg px-8 text-center md:text-left space-y-6">
@@ -95,19 +95,19 @@ export function Login() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase text-[var(--secondary)] bg-[var(--secondary)]/10 border border-[var(--secondary)]/20 mb-3">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase text-[#4ade80] bg-[#22c55e]/12 border border-[#22c55e]/30 shadow-[0_0_16px_rgba(34,197,94,0.2)] mb-3">
               Área de Membros
             </span>
             <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-              Acelere sua evolução digital com a <span className="text-[var(--secondary)]">Arco Growth</span>
+              Acelere sua evolução digital com a <span className="text-[#22c55e] drop-shadow-[0_0_16px_rgba(34,197,94,0.45)]">Arco Growth</span>
             </h1>
           </motion.div>
           
           <motion.p
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.8 }}
+            animate={{ opacity: 0.85 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-slate-300 text-base lg:text-lg leading-relaxed font-light"
+            className="text-zinc-300 text-base lg:text-lg leading-relaxed font-light"
           >
             Acesse conteúdos exclusivos, gerencie seu progresso nas aulas e tenha todo o apoio necessário para alavancar seus negócios e acelerar seu caminho profissional.
           </motion.p>
@@ -116,13 +116,13 @@ export function Login() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="flex items-center gap-4 text-sm text-slate-400 border-t border-slate-800/80 pt-6"
+            className="flex items-center gap-4 text-sm text-zinc-400 border-t border-white/10 pt-6"
           >
             <div>
               <span className="block text-white font-semibold text-lg">100%</span>
               <span className="text-xs">Foco no Aluno</span>
             </div>
-            <div className="h-8 w-px bg-slate-800" />
+            <div className="h-8 w-px bg-white/10" />
             <div>
               <span className="block text-white font-semibold text-lg">Exclusivo</span>
               <span className="text-xs">Material de Apoio</span>
@@ -205,7 +205,7 @@ export function Login() {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Senha</label>
-                {isLogin && <Link to="/forgot-password" className="text-xs text-[var(--secondary)] hover:underline transition-all">Esqueceu a senha?</Link>}
+                {isLogin && <Link to="/forgot-password" className="text-xs text-[#22c55e] hover:underline transition-all">Esqueceu a senha?</Link>}
               </div>
               <input
                 type="password"
@@ -222,7 +222,7 @@ export function Login() {
               whileTap={{ scale: 0.99 }}
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 bg-[var(--secondary)] hover:bg-[var(--secondary)]/90 text-white rounded-xl font-medium transition-all duration-300 disabled:opacity-50 shadow-lg shadow-[var(--secondary)]/20 text-sm"
+              className="w-full mt-2 py-3 px-4 bg-[#16a34a] hover:bg-[#18b853] text-white rounded-xl font-medium transition-all duration-300 disabled:opacity-50 shadow-[0_0_20px_rgba(34,197,94,0.3)] hover:shadow-[0_0_28px_rgba(34,197,94,0.45)] text-sm cursor-pointer"
             >
               {loading ? 'Processando...' : (isLogin ? 'Entrar na plataforma' : 'Cadastrar conta')}
             </motion.button>

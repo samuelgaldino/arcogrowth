@@ -709,7 +709,7 @@ export function AdminSettings() {
                     layout
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`relative rounded-2xl border ${theme.border} bg-[#080d19] p-4 sm:p-5 space-y-4 shadow-lg transition-all flex flex-col justify-between ${
+                    className={`relative rounded-2xl border ${theme.border} bg-[#0b0e0c] p-4 sm:p-5 space-y-4 shadow-lg transition-all flex flex-col justify-between ${
                       !link.enabled ? 'opacity-50 grayscale-[40%]' : ''
                     }`}
                   >
@@ -816,7 +816,7 @@ export function AdminSettings() {
               })}
             </div>
           ) : (
-            <div className="p-8 text-center rounded-2xl bg-[#080d19] border border-white/10 text-white/40 text-xs font-mono space-y-2">
+            <div className="p-8 text-center rounded-2xl bg-[#0b0e0c] border border-white/10 text-white/40 text-xs font-mono space-y-2">
               <p>Nenhum card de link cadastrado no momento.</p>
               <button
                 type="button"
@@ -838,7 +838,7 @@ export function AdminSettings() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#0e121a] border border-white/10 rounded-2xl max-w-xl w-full p-4 sm:p-6 shadow-2xl relative text-left space-y-5 sm:space-y-6 my-4 sm:my-8 max-h-[90vh] overflow-y-auto"
+              className="bg-[#0b0e0c] border border-white/10 rounded-2xl max-w-xl w-full p-4 sm:p-6 shadow-2xl relative text-left space-y-5 sm:space-y-6 my-4 sm:my-8 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
@@ -866,7 +866,7 @@ export function AdminSettings() {
                       value={formTitle}
                       onChange={e => setFormTitle(e.target.value)}
                       placeholder="Ex: Grupo do WhatsApp"
-                      className="w-full bg-[#131924] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                     />
                   </div>
 
@@ -880,7 +880,7 @@ export function AdminSettings() {
                       value={formUrl}
                       onChange={e => setFormUrl(e.target.value)}
                       placeholder="Ex: https://chat.whatsapp.com/... ou /tracker"
-                      className="w-full bg-[#131924] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                     />
                   </div>
                 </div>
@@ -895,7 +895,7 @@ export function AdminSettings() {
                       value={formCategory}
                       onChange={e => setFormCategory(e.target.value)}
                       placeholder="Ex: COMUNIDADE"
-                      className="w-full bg-[#131924] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-[var(--secondary)]"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-[var(--secondary)]"
                     />
                   </div>
 
@@ -906,7 +906,7 @@ export function AdminSettings() {
                     <select
                       value={formColorTheme}
                       onChange={e => setFormColorTheme(e.target.value)}
-                      className="w-full bg-[#131924] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)] cursor-pointer"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)] cursor-pointer"
                     >
                       {COLOR_THEMES.map(t => (
                         <option key={t.id} value={t.id}>{t.name}</option>
@@ -921,7 +921,7 @@ export function AdminSettings() {
                     <select
                       value={formIcon}
                       onChange={e => setFormIcon(e.target.value)}
-                      className="w-full bg-[#131924] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)] cursor-pointer"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)] cursor-pointer"
                     >
                       {ICON_OPTIONS.map(i => (
                         <option key={i.id} value={i.id}>{i.label}</option>
@@ -939,7 +939,7 @@ export function AdminSettings() {
                     value={formDesc}
                     onChange={e => setFormDesc(e.target.value)}
                     placeholder="Ex: Comunidade VIP de alunos e suporte exclusivo do consultor"
-                    className="w-full bg-[#131924] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
                   />
                 </div>
 
@@ -959,11 +959,11 @@ export function AdminSettings() {
                           setFormCoverPreview(null);
                         }}
                         placeholder="URL da imagem (http...)"
-                        className="w-full bg-[#131924] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)]"
+                        className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)]"
                       />
                     </div>
                     <div>
-                      <label className="cursor-pointer bg-[#131924] hover:bg-white/10 border border-white/10 rounded-xl px-4 py-2.5 text-xs font-mono text-white flex items-center justify-center gap-2">
+                      <label className="cursor-pointer bg-[#111613] hover:bg-white/10 border border-white/10 rounded-xl px-4 py-2.5 text-xs font-mono text-white flex items-center justify-center gap-2">
                         <Upload size={14} />
                         <span>Fazer Upload de Foto</span>
                         <input type="file" accept="image/*" className="hidden" onChange={handleCoverFileChange} />
