@@ -1321,6 +1321,155 @@ async function startServer() {
   });
 
   // ==========================================
+  // FERRAMENTAS INTERNAS (SISTEMAS INTERNOS)
+  // ==========================================
+  app.get('/api/internal-tools', async (req: any, res) => {
+    try {
+      const toolsRes = await pool.query(
+        'SELECT * FROM internal_tools WHERE enabled = TRUE ORDER BY order_index ASC, id ASC'
+      );
+      res.json(toolsRes.rows);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Erro no servidor' });
+    }
+  });
+
+  app.get('/api/admin/internal-tools', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
+    try {
+      const toolsRes = await pool.query('SELECT * FROM internal_tools ORDER BY order_index ASC, id ASC');
+      res.json(toolsRes.rows);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Erro no servidor' });
+    }
+  });
+
+  app.post('/api/admin/internal-tools', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
+    const { title, description, url, badge, button_label, icon, enabled, order_index } = req.body;
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
+    const cleanUrl = typeof url === 'string' ? url.trim() : '';
+
+    if (!cleanTitle || !cleanUrl) {
+      return res.status(400).json({ error: 'Título e URL de destino são obrigatórios.' });
+    }
+
+    try {
+      let nextOrder = order_index;
+      if (!nextOrder) {
+        const maxRes = await pool.query('SELECT COALESCE(MAX(order_index), 0) + 1 as next_order FROM internal_tools');
+        nextOrder = maxRes.rows[0].next_order;
+      }
+      const insertRes = await pool.query(
+        `INSERT INTO internal_tools (title, description, url, badge, button_label, icon, order_index, enabled)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING *`,
+        [
+          cleanTitle,
+          typeof description === 'string' ? description.trim() : '',
+          cleanUrl,
+          (typeof badge === 'string' && badge.trim()) || 'SISTEMA INTERNO',
+          (typeof button_label === 'string' && button_label.trim()) || 'Acessar Ferramenta',
+          (typeof icon === 'string' && icon.trim()) || 'Calculator',
+          nextOrder,
+          enabled !== false,
+        ]
+      );
+      res.json(insertRes.rows[0]);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Erro no servidor ao criar ferramenta.' });
+    }
+  });
+
+  app.put('/api/admin/internal-tools/reorder', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
+    const { toolIds } = req.body;
+    if (!Array.isArray(toolIds)) {
+      return res.status(400).json({ error: 'toolIds deve ser um array' });
+    }
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      for (let i = 0; i < toolIds.length; i++) {
+        const id = parseInt(toolIds[i], 10);
+        if (!isNaN(id)) {
+          await client.query('UPDATE internal_tools SET order_index = $1 WHERE id = $2', [i + 1, id]);
+        }
+      }
+      await client.query('COMMIT');
+      res.json({ success: true });
+    } catch (err) {
+      await client.query('ROLLBACK');
+      console.error(err);
+      res.status(500).json({ error: 'Erro no servidor' });
+    } finally {
+      client.release();
+    }
+  });
+
+  app.put('/api/admin/internal-tools/:id', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
+    const { id } = req.params;
+    const { title, description, url, badge, button_label, icon, enabled, order_index } = req.body;
+
+    if (title !== undefined && !String(title).trim()) {
+      return res.status(400).json({ error: 'O título não pode ficar vazio.' });
+    }
+    if (url !== undefined && !String(url).trim()) {
+      return res.status(400).json({ error: 'A URL de destino não pode ficar vazia.' });
+    }
+
+    try {
+      const updateRes = await pool.query(
+        `UPDATE internal_tools
+         SET title = COALESCE($1, title),
+             description = COALESCE($2, description),
+             url = COALESCE($3, url),
+             badge = COALESCE($4, badge),
+             button_label = COALESCE($5, button_label),
+             icon = COALESCE($6, icon),
+             enabled = COALESCE($7, enabled),
+             order_index = COALESCE($8, order_index)
+         WHERE id = $9
+         RETURNING *`,
+        [
+          title !== undefined ? String(title).trim() : null,
+          description !== undefined ? String(description).trim() : null,
+          url !== undefined ? String(url).trim() : null,
+          badge !== undefined ? String(badge).trim() || 'SISTEMA INTERNO' : null,
+          button_label !== undefined ? String(button_label).trim() || 'Acessar Ferramenta' : null,
+          icon !== undefined ? String(icon).trim() : null,
+          enabled !== undefined ? Boolean(enabled) : null,
+          order_index !== undefined ? order_index : null,
+          id,
+        ]
+      );
+      if (updateRes.rows.length === 0) {
+        return res.status(404).json({ error: 'Ferramenta não encontrada.' });
+      }
+      res.json(updateRes.rows[0]);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Erro no servidor ao atualizar ferramenta.' });
+    }
+  });
+
+  app.delete('/api/admin/internal-tools/:id', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
+    const { id } = req.params;
+    try {
+      await pool.query('DELETE FROM internal_tools WHERE id = $1', [id]);
+      res.json({ success: true });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Erro no servidor' });
+    }
+  });
+
+  // ==========================================
   // TRACKER / PLANILHA DE PROSPECÇÃO & TRÁFEGO
   // ==========================================
   app.get('/api/tracker', authenticate, async (req: any, res) => {

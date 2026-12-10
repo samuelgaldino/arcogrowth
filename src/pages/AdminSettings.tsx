@@ -28,6 +28,7 @@ import {
   BarChart3,
   Users,
   ShieldCheck,
+  Sparkles,
   X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -40,6 +41,18 @@ type DashboardLink = {
   category: string;
   color_theme: string;
   image_url?: string;
+  icon: string;
+  order_index: number;
+  enabled: boolean;
+};
+
+type InternalTool = {
+  id: number;
+  title: string;
+  description: string;
+  url: string;
+  badge: string;
+  button_label: string;
   icon: string;
   order_index: number;
   enabled: boolean;
@@ -69,6 +82,7 @@ const ICON_OPTIONS = [
   { id: 'BarChart3', label: 'Gráfico / Métricas' },
   { id: 'Users', label: 'Comunidade' },
   { id: 'ShieldCheck', label: 'Segurança / Suporte' },
+  { id: 'Sparkles', label: 'Destaque / IA' },
   { id: 'Link', label: 'Link Geral' },
 ];
 
@@ -109,6 +123,22 @@ export function AdminSettings() {
   const [formCoverPreview, setFormCoverPreview] = useState<string | null>(null);
   const [submittingLink, setSubmittingLink] = useState(false);
 
+  // Internal Tools (Biblioteca) Management State
+  const [internalTools, setInternalTools] = useState<InternalTool[]>([]);
+  const [loadingInternalTools, setLoadingInternalTools] = useState(false);
+  const [isInternalToolModalOpen, setIsInternalToolModalOpen] = useState(false);
+  const [editingInternalTool, setEditingInternalTool] = useState<InternalTool | null>(null);
+  const [toolTitle, setToolTitle] = useState('');
+  const [toolDesc, setToolDesc] = useState('');
+  const [toolUrl, setToolUrl] = useState('');
+  const [toolBadge, setToolBadge] = useState('SISTEMA INTERNO');
+  const [toolButtonLabel, setToolButtonLabel] = useState('Acessar Ferramenta');
+  const [toolIcon, setToolIcon] = useState('Calculator');
+  const [toolEnabled, setToolEnabled] = useState(true);
+  const [submittingTool, setSubmittingTool] = useState(false);
+  const [confirmDeleteToolId, setConfirmDeleteToolId] = useState<number | null>(null);
+  const [toolModalError, setToolModalError] = useState<string | null>(null);
+
   const fetchDashboardLinks = async () => {
     setLoadingLinks(true);
     try {
@@ -126,6 +156,23 @@ export function AdminSettings() {
     }
   };
 
+  const fetchInternalTools = async () => {
+    setLoadingInternalTools(true);
+    try {
+      const res = await fetch('/api/admin/internal-tools', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setInternalTools(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error('Erro ao buscar ferramentas internas:', err);
+    } finally {
+      setLoadingInternalTools(false);
+    }
+  };
+
   useEffect(() => {
     fetch('/api/settings')
       .then(res => res.json())
@@ -140,6 +187,7 @@ export function AdminSettings() {
 
     if (token) {
       fetchDashboardLinks();
+      fetchInternalTools();
     }
   }, [token]);
 
@@ -450,7 +498,145 @@ export function AdminSettings() {
       case 'BarChart3': return <BarChart3 size={size} />;
       case 'Users': return <Users size={size} />;
       case 'ShieldCheck': return <ShieldCheck size={size} />;
+      case 'Sparkles': return <Sparkles size={size} />;
       default: return <ExternalLink size={size} />;
+    }
+  };
+
+  // Internal Tools Handlers
+  const handleToggleInternalTool = async (tool: InternalTool) => {
+    const updatedEnabled = !tool.enabled;
+    setInternalTools(prev => prev.map(t => t.id === tool.id ? { ...t, enabled: updatedEnabled } : t));
+
+    try {
+      await fetch(`/api/admin/internal-tools/${tool.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ enabled: updatedEnabled })
+      });
+    } catch (err) {
+      console.error(err);
+      fetchInternalTools();
+    }
+  };
+
+  const handleMoveInternalTool = async (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= internalTools.length) return;
+
+    const updated = [...internalTools];
+    const [movedItem] = updated.splice(index, 1);
+    updated.splice(targetIndex, 0, movedItem);
+
+    setInternalTools(updated);
+
+    try {
+      const toolIds = updated.map(t => t.id);
+      await fetch('/api/admin/internal-tools/reorder', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ toolIds })
+      });
+    } catch (err) {
+      console.error(err);
+      fetchInternalTools();
+    }
+  };
+
+  const handleDeleteInternalTool = async (id: number) => {
+    try {
+      const res = await fetch(`/api/admin/internal-tools/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        setConfirmDeleteToolId(null);
+        setInternalTools(prev => prev.filter(t => t.id !== id));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleOpenCreateInternalToolModal = () => {
+    setEditingInternalTool(null);
+    setToolTitle('');
+    setToolDesc('');
+    setToolUrl('');
+    setToolBadge('SISTEMA INTERNO');
+    setToolButtonLabel('Acessar Ferramenta');
+    setToolIcon('Calculator');
+    setToolEnabled(true);
+    setToolModalError(null);
+    setIsInternalToolModalOpen(true);
+  };
+
+  const handleOpenEditInternalToolModal = (tool: InternalTool) => {
+    setEditingInternalTool(tool);
+    setToolTitle(tool.title);
+    setToolDesc(tool.description || '');
+    setToolUrl(tool.url);
+    setToolBadge(tool.badge || 'SISTEMA INTERNO');
+    setToolButtonLabel(tool.button_label || 'Acessar Ferramenta');
+    setToolIcon(tool.icon || 'Calculator');
+    setToolEnabled(tool.enabled !== false);
+    setToolModalError(null);
+    setIsInternalToolModalOpen(true);
+  };
+
+  const handleSaveInternalTool = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!toolTitle.trim() || !toolUrl.trim()) {
+      setToolModalError('Preencha o título e a URL/rota de destino.');
+      return;
+    }
+
+    setSubmittingTool(true);
+    setToolModalError(null);
+    try {
+      const payload = {
+        title: toolTitle.trim(),
+        description: toolDesc.trim(),
+        url: toolUrl.trim(),
+        badge: toolBadge.trim() || 'SISTEMA INTERNO',
+        button_label: toolButtonLabel.trim() || 'Acessar Ferramenta',
+        icon: toolIcon,
+        enabled: toolEnabled,
+      };
+
+      const endpoint = editingInternalTool
+        ? `/api/admin/internal-tools/${editingInternalTool.id}`
+        : '/api/admin/internal-tools';
+      const method = editingInternalTool ? 'PUT' : 'POST';
+
+      const res = await fetch(endpoint, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        setIsInternalToolModalOpen(false);
+        setEditingInternalTool(null);
+        fetchInternalTools();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setToolModalError(errData.error || 'Erro ao salvar ferramenta interna.');
+      }
+    } catch (err) {
+      console.error(err);
+      setToolModalError('Erro de conexão ao salvar ferramenta interna.');
+    } finally {
+      setSubmittingTool(false);
     }
   };
 
@@ -830,6 +1016,177 @@ export function AdminSettings() {
         </div>
       </div>
 
+      {/* ======================================================== */}
+      {/* INTERNAL TOOLS (SISTEMAS INTERNOS - BIBLIOTECA) MANAGER  */}
+      {/* ======================================================== */}
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <div>
+            <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+              <Sparkles className="text-[var(--secondary)] shrink-0" />
+              Ferramentas Principais / Sistemas Internos (Biblioteca)
+            </h2>
+            <p className="text-xs text-[var(--muted-foreground)] mt-1">
+              Crie, edite, reordene, oculte ou exclua os sistemas internos exibidos no topo da página Biblioteca.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleOpenCreateInternalToolModal}
+            className="px-4 py-2.5 bg-[var(--secondary)] hover:opacity-90 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[var(--secondary)]/20 flex items-center justify-center gap-2 shrink-0 cursor-pointer w-full sm:w-auto"
+          >
+            <Plus size={16} />
+            <span>Nova Ferramenta Interna</span>
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {loadingInternalTools ? (
+            <div className="p-8 text-center text-xs font-mono text-[var(--muted-foreground)]">
+              Carregando ferramentas internas...
+            </div>
+          ) : internalTools.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {internalTools.map((tool, idx) => {
+                const isConfirmingDelete = confirmDeleteToolId === tool.id;
+                return (
+                  <motion.div
+                    key={tool.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`relative rounded-2xl border border-green-500/30 bg-[#0b0e0c] p-4 sm:p-5 space-y-4 shadow-lg transition-all flex flex-col justify-between ${
+                      !tool.enabled ? 'opacity-50 grayscale-[40%]' : ''
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center text-green-400 shrink-0">
+                          {renderCardIcon(tool.icon, 20)}
+                        </div>
+                        <span className="text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border truncate bg-green-500/10 text-green-400 border-green-500/20">
+                          {tool.badge || 'SISTEMA INTERNO'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 ml-auto">
+                        {isConfirmingDelete ? (
+                          <div className="flex items-center gap-1.5 bg-red-500/10 border border-red-500/30 rounded-lg px-2 py-1">
+                            <span className="text-[10px] font-mono text-red-400 uppercase">Excluir?</span>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteInternalTool(tool.id)}
+                              className="px-2 py-0.5 bg-red-500 hover:bg-red-600 text-white text-[10px] font-bold uppercase rounded cursor-pointer"
+                            >
+                              Sim
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteToolId(null)}
+                              className="px-1.5 py-0.5 text-[10px] text-white/60 hover:text-white cursor-pointer"
+                            >
+                              Não
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => handleMoveInternalTool(idx, 'up')}
+                              className="p-1.5 text-white/50 hover:text-white disabled:opacity-20 hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                              title="Mover para cima"
+                            >
+                              <ArrowUp size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === internalTools.length - 1}
+                              onClick={() => handleMoveInternalTool(idx, 'down')}
+                              className="p-1.5 text-white/50 hover:text-white disabled:opacity-20 hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                              title="Mover para baixo"
+                            >
+                              <ArrowDown size={15} />
+                            </button>
+
+                            <div className="h-4 w-[1px] bg-white/10 mx-1" />
+
+                            <button
+                              type="button"
+                              onClick={() => handleToggleInternalTool(tool)}
+                              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                tool.enabled
+                                  ? 'text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20'
+                                  : 'text-amber-400 bg-amber-500/10 hover:bg-amber-500/20'
+                              }`}
+                              title={tool.enabled ? 'Exibida na Biblioteca (Clique para ocultar)' : 'Oculta da Biblioteca (Clique para exibir)'}
+                            >
+                              {tool.enabled ? <Eye size={15} /> : <EyeOff size={15} />}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditInternalToolModal(tool)}
+                              className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                              title="Editar Ferramenta Interna"
+                            >
+                              <Edit2 size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteToolId(tool.id)}
+                              className="p-1.5 text-white/50 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                              title="Excluir Ferramenta Interna"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-extrabold text-white text-base truncate">
+                          {tool.title}
+                        </h3>
+                        <span className="text-[10px] font-mono text-white/40 truncate max-w-[160px]">
+                          {tool.url}
+                        </span>
+                      </div>
+                      <p className="text-xs text-white/60 leading-relaxed line-clamp-2">
+                        {tool.description || 'Sem descrição informada.'}
+                      </p>
+                      <p className="text-[10px] font-mono text-green-400/80">
+                        Botão: "{tool.button_label || 'Acessar Ferramenta'}"
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[10px] font-mono text-white/50">
+                      <span>Ordem: #{tool.order_index}</span>
+                      <span>{tool.enabled ? '● Ativa na Biblioteca' : '○ Oculta'}</span>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-8 text-center rounded-2xl bg-[#0b0e0c] border border-white/10 text-white/40 text-xs font-mono space-y-2">
+              <p>Nenhuma ferramenta interna cadastrada no momento.</p>
+              <button
+                type="button"
+                onClick={handleOpenCreateInternalToolModal}
+                className="text-[var(--secondary)] font-bold hover:underline cursor-pointer"
+              >
+                Clique aqui para criar a primeira ferramenta interna!
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* CREATE / EDIT LINK MODAL */}
       <AnimatePresence>
         {isCreatingLink && (
@@ -1015,6 +1372,158 @@ export function AdminSettings() {
                     className="px-6 py-2.5 bg-[var(--secondary)] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-[var(--secondary)]/20 transition-all hover:opacity-90 disabled:opacity-50 cursor-pointer"
                   >
                     {submittingLink ? 'Salvando...' : 'Salvar Card'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* CREATE / EDIT INTERNAL TOOL MODAL */}
+      <AnimatePresence>
+        {isInternalToolModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-[#0b0e0c] border border-white/10 rounded-2xl max-w-xl w-full p-4 sm:p-6 shadow-2xl relative text-left space-y-5 sm:space-y-6 my-4 sm:my-8 max-h-[90vh] overflow-y-auto"
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <Sparkles className="text-[var(--secondary)] shrink-0" size={20} />
+                  {editingInternalTool ? 'Editar Ferramenta Interna' : 'Nova Ferramenta Interna'}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsInternalToolModalOpen(false)}
+                  className="p-1 text-white/50 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {toolModalError && (
+                <div className="p-3 rounded-xl text-xs flex items-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20">
+                  <AlertCircle size={16} className="shrink-0" />
+                  <span>{toolModalError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveInternalTool} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                      Título da Ferramenta *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={toolTitle}
+                      onChange={e => setToolTitle(e.target.value)}
+                      placeholder="Ex: Calculadora de Metas"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                      URL ou Rota de Destino *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={toolUrl}
+                      onChange={e => setToolUrl(e.target.value)}
+                      placeholder="Ex: https://... ou /tracker"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                      Etiqueta (Badge)
+                    </label>
+                    <input
+                      type="text"
+                      value={toolBadge}
+                      onChange={e => setToolBadge(e.target.value)}
+                      placeholder="Ex: SISTEMA INTERNO"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-[var(--secondary)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                      Texto do Botão
+                    </label>
+                    <input
+                      type="text"
+                      value={toolButtonLabel}
+                      onChange={e => setToolButtonLabel(e.target.value)}
+                      placeholder="Ex: Acessar Ferramenta"
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                      Ícone
+                    </label>
+                    <select
+                      value={toolIcon}
+                      onChange={e => setToolIcon(e.target.value)}
+                      className="w-full bg-[#111613] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[var(--secondary)] cursor-pointer"
+                    >
+                      {ICON_OPTIONS.map(i => (
+                        <option key={i.id} value={i.id}>{i.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                    Descrição
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={toolDesc}
+                    onChange={e => setToolDesc(e.target.value)}
+                    placeholder="Ex: Calculadora completa para planejar faturamento e projeções do consultor."
+                    className="w-full bg-[#111613] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[var(--secondary)]"
+                  />
+                </div>
+
+                <div className="pt-2 flex items-center gap-3">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-mono uppercase text-white">
+                    <input
+                      type="checkbox"
+                      checked={toolEnabled}
+                      onChange={e => setToolEnabled(e.target.checked)}
+                      className="accent-[var(--secondary)] w-4 h-4 rounded cursor-pointer"
+                    />
+                    <span>Exibir Ferramenta na Biblioteca</span>
+                  </label>
+                </div>
+
+                <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-white/10 mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setIsInternalToolModalOpen(false)}
+                    className="px-4 py-2 text-xs font-mono uppercase text-white/60 hover:text-white transition-colors cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingTool}
+                    className="px-6 py-2.5 bg-[var(--secondary)] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-[var(--secondary)]/20 transition-all hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  >
+                    {submittingTool ? 'Salvando...' : 'Salvar Ferramenta'}
                   </button>
                 </div>
               </form>

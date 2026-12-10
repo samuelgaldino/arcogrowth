@@ -233,6 +233,19 @@ const runSchema = async (targetPool: any) => {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS internal_tools (
+      id SERIAL PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      url TEXT NOT NULL,
+      badge TEXT DEFAULT 'SISTEMA INTERNO',
+      button_label TEXT DEFAULT 'Acessar Ferramenta',
+      icon TEXT DEFAULT 'Calculator',
+      order_index INTEGER DEFAULT 1,
+      enabled BOOLEAN DEFAULT TRUE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
     CREATE TABLE IF NOT EXISTS prospecting_entries (
       id SERIAL PRIMARY KEY,
       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -359,6 +372,21 @@ const runSchema = async (targetPool: any) => {
     `).catch(() => {});
     // Remover link antigo de checklist caso ainda exista no banco
     await targetPool.query("DELETE FROM dashboard_links WHERE url = '/checklist'").catch(() => {});
+  }
+
+  // 4b. Seed de Ferramentas Internas (Biblioteca -> Ferramentas Principais)
+  const internalSeedFlag = await targetPool.query("SELECT value FROM settings WHERE key = 'internal_tools_seeded'");
+  if (internalSeedFlag.rows.length === 0) {
+    const toolsCount = await targetPool.query('SELECT COUNT(*) FROM internal_tools');
+    if (parseInt(toolsCount.rows[0].count, 10) === 0) {
+      await targetPool.query(`
+        INSERT INTO internal_tools (title, description, url, badge, button_label, icon, order_index, enabled)
+        VALUES
+          ('Calculadora de Metas', 'Calculadora completa para planejar faturamento e projeções do consultor.', 'https://calculadora.samuelgaldinoads.com.br/', 'SISTEMA EXTERNO', 'Acessar Calculadora', 'Calculator', 1, TRUE),
+          ('Controle Comercial', 'Gestão completa de leads (Pago e Orgânico), métricas de CPL/CAC e tutoriais com apoio comercial.', '/tracker', 'SISTEMA INTEGRADO', 'Abrir Controle Comercial', 'Table', 2, TRUE)
+      `);
+    }
+    await targetPool.query("INSERT INTO settings (key, value) VALUES ('internal_tools_seeded', '1') ON CONFLICT (key) DO NOTHING").catch(() => {});
   }
 
   // 5. Seed de Métricas de Controle Comercial para o Mês Atual e Mês Anterior
