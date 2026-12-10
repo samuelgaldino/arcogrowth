@@ -823,6 +823,64 @@ async function startServer() {
     }
   });
 
+  // Admin - Editar Cadastro do Aluno (nome, e-mail e senha opcional)
+  app.put('/api/admin/users/:id', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
+    const { id } = req.params;
+    const { name, email, password } = req.body;
+
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim() : '';
+    const cleanPassword = typeof password === 'string' ? password.trim() : '';
+
+    if (!cleanName) {
+      return res.status(400).json({ error: 'O nome é obrigatório.' });
+    }
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return res.status(400).json({ error: 'Informe um e-mail válido.' });
+    }
+    if (cleanPassword && cleanPassword.length < 4) {
+      return res.status(400).json({ error: 'A nova senha deve conter pelo menos 4 caracteres.' });
+    }
+
+    try {
+      const targetUserRes = await pool.query('SELECT id FROM users WHERE id = $1', [id]);
+      if (targetUserRes.rows.length === 0) {
+        return res.status(404).json({ error: 'Aluno não encontrado.' });
+      }
+
+      const duplicateRes = await pool.query(
+        'SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND id != $2',
+        [cleanEmail, id]
+      );
+      if (duplicateRes.rows.length > 0) {
+        return res.status(400).json({ error: 'Este e-mail já está em uso por outro usuário.' });
+      }
+
+      if (cleanPassword) {
+        const hash = bcrypt.hashSync(cleanPassword, 10);
+        await pool.query(
+          'UPDATE users SET name = $1, email = $2, password = $3, plain_password = $4 WHERE id = $5',
+          [cleanName, cleanEmail, hash, cleanPassword, id]
+        );
+      } else {
+        await pool.query(
+          'UPDATE users SET name = $1, email = $2 WHERE id = $3',
+          [cleanName, cleanEmail, id]
+        );
+      }
+
+      const updatedRes = await pool.query(
+        'SELECT id, email, name, role, expires_at, plain_password FROM users WHERE id = $1',
+        [id]
+      );
+      res.json({ success: true, user: updatedRes.rows[0] });
+    } catch (err) {
+      console.error('Erro ao editar usuário:', err);
+      res.status(500).json({ error: 'Erro no servidor ao atualizar cadastro.' });
+    }
+  });
+
   // Admin - Alterar Senha de Aluno
   app.put('/api/admin/users/:id/password', authenticate, async (req: any, res) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
