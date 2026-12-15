@@ -9,6 +9,7 @@ export function AdminUsers() {
   const { token } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [loadError, setLoadError] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [visiblePasswords, setVisiblePasswords] = useState<Record<number, boolean>>({});
   
@@ -24,23 +25,35 @@ export function AdminUsers() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
-  const fetchData = () => {
-    // Fetch Users
-    fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => res.json())
-      .then(data => setUsers(Array.isArray(data) ? data : []))
-      .catch(console.error);
-      
-    // Fetch Courses (for the toggle list)
-    fetch('/api/admin/courses', { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => res.json())
-      .then(data => setCourses(Array.isArray(data) ? data : []))
-      .catch(console.error);
+  const fetchData = async () => {
+    if (!token) return;
+    setLoadError('');
+    try {
+      const [usersRes, coursesRes] = await Promise.all([
+        fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/admin/courses', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      if (!usersRes.ok || !coursesRes.ok) {
+        const failed = !usersRes.ok ? usersRes : coursesRes;
+        throw new Error(failed.status === 401 || failed.status === 403
+          ? 'Sua sessão não tem autorização para consultar os dados. Entre novamente com uma conta administradora.'
+          : `Falha ao carregar os dados (HTTP ${failed.status}). Os registros não foram apagados.`);
+      }
+      const [usersData, coursesData] = await Promise.all([usersRes.json(), coursesRes.json()]);
+      if (!Array.isArray(usersData) || !Array.isArray(coursesData)) {
+        throw new Error('A API retornou um formato inesperado. Os registros não foram apagados.');
+      }
+      setUsers(usersData);
+      setCourses(coursesData);
+    } catch (error) {
+      console.error('Erro ao carregar alunos e cursos:', error);
+      setLoadError(error instanceof Error ? error.message : 'Não foi possível carregar os dados.');
+    }
   };
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [token]);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,6 +136,7 @@ export function AdminUsers() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Alunos e Acessos</h1>
           <p className="text-[var(--muted-foreground)] mt-1">Gerencie os alunos e libere o acesso aos cursos.</p>
+          {loadError && <p role="alert" className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700">{loadError}</p>}
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}

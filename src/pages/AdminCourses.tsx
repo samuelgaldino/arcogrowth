@@ -15,6 +15,7 @@ type Course = {
 export function AdminCourses() {
   const { token } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [loadError, setLoadError] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   
   // Form state (creation)
@@ -36,15 +37,27 @@ export function AdminCourses() {
 
   useEffect(() => {
     fetchCourses();
-  }, []);
+  }, [token]);
 
-  const fetchCourses = () => {
-    fetch('/api/admin/courses', {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then(res => res.json())
-      .then(data => setCourses(Array.isArray(data) ? data : []))
-      .catch(console.error);
+  const fetchCourses = async () => {
+    if (!token) return;
+    setLoadError('');
+    try {
+      const res = await fetch('/api/admin/courses', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        throw new Error(res.status === 401 || res.status === 403
+          ? 'Sua sessão não tem autorização para consultar os cursos. Entre novamente com uma conta administradora.'
+          : `Falha ao carregar os cursos (HTTP ${res.status}). Os registros não foram apagados.`);
+      }
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('A API retornou um formato inesperado. Os cursos não foram apagados.');
+      setCourses(data);
+    } catch (error) {
+      console.error('Erro ao carregar cursos:', error);
+      setLoadError(error instanceof Error ? error.message : 'Não foi possível carregar os cursos.');
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -203,6 +216,7 @@ export function AdminCourses() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Cursos e Aulas</h1>
           <p className="text-[var(--muted-foreground)] mt-1">Gerencie os cursos disponíveis na plataforma.</p>
+          {loadError && <p role="alert" className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700">{loadError}</p>}
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}
