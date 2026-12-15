@@ -122,8 +122,14 @@ async function startServer() {
     }
   });
 
-  app.get('/api/health', (req, res) => {
-    res.json({ ok: true });
+  app.get('/api/health', async (req, res) => {
+    try {
+      await pool.query('SELECT 1 AS database_ready');
+      res.json({ ok: true, database: 'connected' });
+    } catch (err: any) {
+      console.error('Health check: PostgreSQL indisponível:', err?.message || err);
+      res.status(503).json({ ok: false, database: 'unavailable' });
+    }
   });
 
   app.post('/api/auth/auto-login', async (req, res) => {
