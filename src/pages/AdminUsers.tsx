@@ -248,6 +248,7 @@ export function AdminUsers() {
   const { token } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [loadError, setLoadError] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [visiblePasswords, setVisiblePasswords] = useState<Record<number, boolean>>({});
   
@@ -284,19 +285,30 @@ export function AdminUsers() {
     setEditError('');
   };
 
-  const fetchData = () => {
+  const fetchData = async () => {
     if (!token) return;
-    // Fetch Users
-    fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => res.json())
-      .then(data => setUsers(Array.isArray(data) ? data : []))
-      .catch(console.error);
-      
-    // Fetch Courses (for the multi-select list)
-    fetch('/api/admin/courses', { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => res.json())
-      .then(data => setCourses(Array.isArray(data) ? data : []))
-      .catch(console.error);
+    setLoadError('');
+    try {
+      const [usersRes, coursesRes] = await Promise.all([
+        fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/admin/courses', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      if (!usersRes.ok || !coursesRes.ok) {
+        const failed = !usersRes.ok ? usersRes : coursesRes;
+        throw new Error(failed.status === 401 || failed.status === 403
+          ? 'Sua sessão não tem autorização para consultar os dados. Entre novamente com uma conta administradora.'
+          : `Falha ao carregar os dados (HTTP ${failed.status}). Os registros não foram apagados.`);
+      }
+      const [usersData, coursesData] = await Promise.all([usersRes.json(), coursesRes.json()]);
+      if (!Array.isArray(usersData) || !Array.isArray(coursesData)) {
+        throw new Error('A API retornou um formato inesperado. Os registros não foram apagados.');
+      }
+      setUsers(usersData);
+      setCourses(coursesData);
+    } catch (error) {
+      console.error('Erro ao carregar alunos e cursos:', error);
+      setLoadError(error instanceof Error ? error.message : 'Não foi possível carregar os dados.');
+    }
   };
 
   useEffect(() => {
