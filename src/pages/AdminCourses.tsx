@@ -216,7 +216,7 @@ export function AdminCourses() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cursos e Aulas</h1>
           <p className="text-sm sm:text-base text-[var(--muted-foreground)] mt-1">Gerencie os cursos disponíveis na plataforma.</p>
-          {loadError && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700"><span>{loadError}</span><button type="button" onClick={fetchCourses} className="font-semibold underline">Tentar novamente</button></div>}
+          {loadError && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-300"><span>{loadError}</span><button type="button" onClick={fetchCourses} className="font-semibold underline cursor-pointer">Tentar novamente</button></div>}
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { hasValidImageMagicBytes } from './security';
 
 export const supportedImageTypes = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif']);
 type ImageFile = { buffer: Buffer; mimetype: string };
@@ -7,6 +8,9 @@ type Database = { query: (sql: string, params?: any[]) => Promise<any> };
 export async function storeImage(file: ImageFile, db: Database, key?: string, request = fetch) {
   if (!supportedImageTypes.has(file.mimetype) || file.buffer.length > 5 * 1024 * 1024) {
     throw new Error('Envie uma imagem PNG, JPEG, WebP, GIF ou AVIF de até 5 MB.');
+  }
+  if (!hasValidImageMagicBytes(file.buffer, file.mimetype)) {
+    throw new Error('O conteúdo do arquivo não corresponde a uma imagem válida.');
   }
   const id = crypto.randomUUID();
   // The original survives deployments and external image-host outages.

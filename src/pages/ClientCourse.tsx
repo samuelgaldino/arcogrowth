@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { toSafeNavigationUrl } from '../utils/safeUrl';
 import { ChevronLeft, PlayCircle, FileText, CheckCircle2, ExternalLink, Star, MessageSquare, Send, X, Heart, CornerDownRight } from 'lucide-react';
 import { YouTubePlayer } from '../components/YouTubePlayer';
 import { motion, AnimatePresence } from 'motion/react';
@@ -75,7 +76,7 @@ const formatVideoUrl = (url: string) => {
     return vimeoUrl;
   }
   
-  return url;
+  return toSafeNavigationUrl(url) || '';
 };
 
 const renderTextWithLinks = (text: string) => {
@@ -535,7 +536,7 @@ export function ClientCourse() {
           </div>
 
           {/* Área de Downloads */}
-          {activeLesson?.file_url && (
+          {activeLesson?.file_url && toSafeNavigationUrl(activeLesson.file_url) && (
             <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-[var(--border)]">
               <h3 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
                 <FileText size={20} className="text-[var(--secondary)] shrink-0" />
@@ -543,7 +544,7 @@ export function ClientCourse() {
               </h3>
               <div className="flex flex-col gap-3">
                 <a 
-                  href={activeLesson.file_url}
+                  href={toSafeNavigationUrl(activeLesson.file_url) || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--secondary)] transition-colors text-left"

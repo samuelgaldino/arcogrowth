@@ -26,9 +26,17 @@ export function Login() {
 
   useEffect(() => {
     fetch('/api/settings')
-      .then(res => res.json())
-      .then(data => {
-        setLogoUrl(resolvePlatformLogo(data.logo_url));
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          if (res.status === 503 && data?.error) {
+            setError(data.error);
+          }
+          return;
+        }
+        if (data) {
+          setLogoUrl(resolvePlatformLogo(data.logo_url));
+        }
       })
       .catch(console.error);
   }, []);

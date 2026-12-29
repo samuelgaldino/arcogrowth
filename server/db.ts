@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { Pool } from 'pg';
+import { getDatabaseErrorMessage } from './dbUtils';
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -27,22 +28,58 @@ activePool.on('error', (err: any) => {
   console.error('❌ Erro no pool PostgreSQL:', err?.message || err);
 });
 
+const INIT_RETRY_COOLDOWN_MS = 5000;
+let initialized = false;
 let initPromise: Promise<void> | null = null;
-let initError: any = null;
+let lastInitError: any = null;
+let lastInitAttemptAt = 0;
+
+const ensureInitialized = async () => {
+  if (initialized) return;
+  if (initPromise) {
+    await initPromise;
+    if (initialized) return;
+    throw lastInitError;
+  }
+
+  const now = Date.now();
+  if (lastInitError && now - lastInitAttemptAt < INIT_RETRY_COOLDOWN_MS) {
+    throw lastInitError;
+  }
+
+  lastInitAttemptAt = now;
+  initPromise = (async () => {
+    try {
+      await runSchema(activePool);
+      initialized = true;
+      lastInitError = null;
+      console.log('✅ Conexão com o banco PostgreSQL estabelecida com sucesso.');
+    } catch (err: any) {
+      lastInitError = err;
+      console.error('❌ Erro ao inicializar o banco PostgreSQL configurado:', err?.message || err);
+      console.error('   ↳', getDatabaseErrorMessage(err));
+    } finally {
+      initPromise = null;
+    }
+  })();
+
+  await initPromise;
+  if (!initialized) {
+    throw lastInitError;
+  }
+};
 
 const pool = {
   query: async (text: string, params?: any[]) => {
-    if (initPromise) await initPromise;
-    if (initError) throw initError;
+    await ensureInitialized();
     return activePool.query(text, params);
   },
-  on: (event: string, listener: (...args: any[]) => void) => {
+  on: (event: Parameters<typeof activePool.on>[0], listener: (...args: any[]) => void) => {
     activePool.on(event, listener);
     return pool;
   },
   connect: async () => {
-    if (initPromise) await initPromise;
-    if (initError) throw initError;
+    await ensureInitialized();
     return activePool.connect();
   }
 };
@@ -228,17 +265,8 @@ const runSchema = async (targetPool: any) => {
 
 };
 
-// Initialize only the configured persistent PostgreSQL database.
-// If initialization fails, all queries fail visibly instead of switching to an empty database.
-const initDB = async () => {
-  try {
-    await runSchema(activePool);
-  } catch (err: any) {
-    initError = err;
-    console.error('❌ Erro ao inicializar o banco PostgreSQL configurado:', err?.message || err);
-  }
-};
-
-initPromise = initDB();
+// Kick off initialization without crashing the process or switching to an empty in-memory DB.
+// Subsequent requests will automatically retry after INIT_RETRY_COOLDOWN_MS if PostgreSQL recovers.
+ensureInitialized().catch(() => {});
 
 export default pool;

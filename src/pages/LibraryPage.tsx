@@ -32,6 +32,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { OptimizedImage } from '../components/OptimizedImage';
 import { getOptimizedImageUrl, handleImageFallback, FALLBACK_COURSE_URL } from '../utils/imageOptimizer';
+import { toSafeExternalUrl, toSafeNavigationUrl } from '../utils/safeUrl';
 
 type LibraryLink = {
   id: number;
@@ -556,7 +557,7 @@ export function LibraryPage() {
                     <div className="z-10 pt-1 sm:pt-2">
                       {isExternal ? (
                         <a
-                          href={tool.url}
+                          href={toSafeExternalUrl(tool.url) || '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-[#16a34a] to-[#22c55e] hover:from-[#18b853] hover:to-[#4ade80] text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-[0_0_20px_rgba(34,197,94,0.3)] hover:shadow-[0_0_28px_rgba(34,197,94,0.45)] hover:scale-[1.01] transition-all duration-300 cursor-pointer"
@@ -566,7 +567,7 @@ export function LibraryPage() {
                         </a>
                       ) : (
                         <Link
-                          to={tool.url}
+                          to={toSafeNavigationUrl(tool.url) || '/library'}
                           className="w-full inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-[#16a34a] to-[#22c55e] hover:from-[#18b853] hover:to-[#4ade80] text-white font-bold text-xs uppercase tracking-wider sm:tracking-[0.15em] rounded-xl shadow-[0_0_20px_rgba(34,197,94,0.3)] hover:shadow-[0_0_28px_rgba(34,197,94,0.45)] hover:scale-[1.01] transition-all duration-300 cursor-pointer"
                         >
                           <span>{tool.button_label || 'Acessar Ferramenta'}</span>
@@ -732,7 +733,7 @@ export function LibraryPage() {
                       {link.url.replace(/^https?:\/\//, '')}
                     </span>
                     <a
-                      href={link.url}
+                      href={toSafeExternalUrl(link.url) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--secondary)] hover:underline tracking-wider uppercase font-mono"

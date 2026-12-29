@@ -2,7 +2,18 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import pool from './server/db';
+import { getDatabaseErrorMessage, isDatabaseUnavailableError } from './server/dbUtils';
 import { storeImage, supportedImageTypes } from './server/images';
+import {
+  buildAllowedOrigins,
+  createRateLimiter,
+  escapeHtml,
+  isAllowedCorsOrigin,
+  isValidEmail,
+  parsePositiveIntId,
+  resolveJwtSecret,
+  sanitizeSafeUrl,
+} from './server/security';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
@@ -12,7 +23,26 @@ import crypto from 'crypto';
 import http from 'http';
 import { Resend } from 'resend';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'arco-growth-secret-key-2026';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const jwtConfig = resolveJwtSecret(process.env.JWT_SECRET);
+const JWT_SECRET = jwtConfig.secret;
+if (jwtConfig.isEphemeral) {
+  console.warn('⚠️ JWT_SECRET ausente ou muito curto. Usando chave aleatória temporária em memória (tokens serão invalidados ao reiniciar o servidor). Configure JWT_SECRET nas variáveis de ambiente.');
+}
+
+const allowedCorsOrigins = buildAllowedOrigins(process.env.APP_URL, IS_PRODUCTION);
+
+const authRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 25,
+  message: 'Muitas tentativas de autenticação. Aguarde alguns minutos e tente novamente.',
+});
+
+const resetRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 10,
+  message: 'Muitas solicitações de recuperação de senha. Aguarde alguns minutos e tente novamente.',
+});
 
 // Configuração do Multer para upload de imagens (em memória para salvar no banco e/ou ImgBB)
 const upload = multer({ 
@@ -29,20 +59,52 @@ const upload = multer({
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT || 3000);
 
-  app.use(cors());
-  app.use(express.json());
+  // Baseline security headers compatible with iframe preview and third-party video/image embeds
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (IS_PRODUCTION && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
 
-  // Servir uploads locais estáticos com cache de 7 dias
+  app.use(cors((req, callback) => {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+    const reqHost = typeof req.headers['x-forwarded-host'] === 'string'
+      ? req.headers['x-forwarded-host'].split(',')[0].trim()
+      : req.headers.host;
+
+    if (isAllowedCorsOrigin(origin, reqHost, allowedCorsOrigins)) {
+      callback(null, {
+        origin: origin || false,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+        maxAge: 600,
+      });
+    } else {
+      callback(null, { origin: false });
+    }
+  }));
+  app.use(express.json({ limit: '100kb' }));
+
+  // Servir uploads locais estáticos com cache de 7 dias e proteção contra MIME sniffing
   const uploadsDir = path.join(process.cwd(), 'uploads');
   if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }
   app.use('/uploads', express.static(uploadsDir, {
     maxAge: '7d',
-    immutable: true
+    immutable: true,
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
   }));
 
   // Servir imagens armazenadas no banco de dados
@@ -68,34 +130,50 @@ async function startServer() {
   // ==========================================
   // ROTAS DE AUTENTICAÇÃO
   // ==========================================
-  app.post('/api/auth/register', async (req, res) => {
-    const { email, password, name } = req.body;
+  app.post('/api/auth/register', authRateLimiter, async (req, res) => {
+    const cleanEmail = isValidEmail(req.body?.email) ? req.body.email.trim().toLowerCase() : '';
+    const cleanName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!cleanEmail || !cleanName || cleanName.length > 150) {
+      return res.status(400).json({ error: 'Informe um nome e e-mail válidos.' });
+    }
+    if (password.length < 6 || password.length > 128) {
+      return res.status(400).json({ error: 'A senha deve ter entre 6 e 128 caracteres.' });
+    }
     
     try {
       const hash = bcrypt.hashSync(password, 10);
       // Todos os cadastros começam sem acesso a nenhum curso (curso travado)
       const info = await pool.query(
         'INSERT INTO users (email, password, plain_password, name, role) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, name, role', 
-        [email, hash, password, name, 'CLIENT']
+        [cleanEmail, hash, password, cleanName, 'CLIENT']
       );
       
       const user = info.rows[0];
-      const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+      const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
       
       res.json({ 
         token, 
         user: { id: user.id, email: user.email, name: user.name, role: user.role } 
       });
-    } catch (err) {
+    } catch (err: any) {
+      if (isDatabaseUnavailableError(err)) {
+        return res.status(503).json({ error: getDatabaseErrorMessage(err) });
+      }
       res.status(400).json({ error: 'E-mail já cadastrado' });
     }
   });
 
-  app.post('/api/auth/login', async (req, res) => {
-    const { email, password } = req.body;
+  app.post('/api/auth/login', authRateLimiter, async (req, res) => {
+    const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!rawEmail || !password || password.length > 128) {
+      return res.status(400).json({ error: 'Informe e-mail e senha válidos.' });
+    }
     
     try {
-      const userRes = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+      const userRes = await pool.query('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [rawEmail]);
       const user = userRes.rows[0];
       
       if (!user || !user.password) {
@@ -111,13 +189,16 @@ async function startServer() {
         return res.status(401).json({ error: 'Seu acesso expirou. Entre em contato com o suporte.' });
       }
 
-      const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+      const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
       res.json({ 
         token, 
         user: { id: user.id, email: user.email, name: user.name, role: user.role } 
       });
-    } catch (err) {
-      console.error('Erro no /api/auth/login:', err);
+    } catch (err: any) {
+      console.error('Erro no /api/auth/login:', err?.message || err);
+      if (isDatabaseUnavailableError(err)) {
+        return res.status(503).json({ error: getDatabaseErrorMessage(err) });
+      }
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
@@ -128,13 +209,17 @@ async function startServer() {
       res.json({ ok: true, database: 'connected' });
     } catch (err: any) {
       console.error('Health check: PostgreSQL indisponível:', err?.message || err);
-      res.status(503).json({ ok: false, database: 'unavailable' });
+      res.status(503).json({
+        ok: false,
+        database: 'unavailable',
+        message: getDatabaseErrorMessage(err)
+      });
     }
   });
 
-  app.post('/api/auth/auto-login', async (req, res) => {
-    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_AUTO_LOGIN !== 'true') {
-      return res.status(403).json({ error: 'Login automático desabilitado em produção.' });
+  app.post('/api/auth/auto-login', authRateLimiter, async (req, res) => {
+    if (process.env.ALLOW_AUTO_LOGIN !== 'true') {
+      return res.status(403).json({ error: 'Login automático desabilitado.' });
     }
     try {
       const adminRes = await pool.query('SELECT id, email, name, role FROM users WHERE role = $1 ORDER BY id ASC LIMIT 1', ['ADMIN']);
@@ -142,22 +227,25 @@ async function startServer() {
       if (!admin) {
         return res.status(404).json({ error: 'Administrador não encontrado' });
       }
-      const token = jwt.sign({ id: admin.id, role: admin.role }, JWT_SECRET, { expiresIn: '7d' });
+      const token = jwt.sign({ id: admin.id, role: admin.role }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
       res.json({
         token,
         user: { id: admin.id, email: admin.email, name: admin.name, role: admin.role }
       });
-    } catch (err) {
-      console.error('Erro no /api/auth/auto-login:', err);
+    } catch (err: any) {
+      console.error('Erro no /api/auth/auto-login:', err?.message || err);
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
 
-  app.post('/api/auth/forgot-password', async (req, res) => {
-    const { email } = req.body;
+  app.post('/api/auth/forgot-password', resetRateLimiter, async (req, res) => {
+    const email = isValidEmail(req.body?.email) ? req.body.email.trim().toLowerCase() : '';
+    if (!email) {
+      return res.json({ message: 'Se o e-mail existir, um link de recuperação foi enviado.' });
+    }
     
     try {
-      const userRes = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+      const userRes = await pool.query('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [email]);
       const user = userRes.rows[0];
       
       if (!user) return res.json({ message: 'Se o e-mail existir, um link de recuperação foi enviado.' });
@@ -167,8 +255,9 @@ async function startServer() {
 
       await pool.query('UPDATE users SET reset_token = $1, reset_token_expires = $2 WHERE id = $3', [token, expires, user.id]);
 
-      const appUrl = process.env.APP_URL || 'http://localhost:3000';
-      const resetLink = `${appUrl}/reset-password?token=${token}`;
+      const safeAppUrl = sanitizeSafeUrl(process.env.APP_URL || 'http://localhost:3000') || 'http://localhost:3000';
+      const resetLink = `${safeAppUrl.replace(/\/$/, '')}/reset-password?token=${token}`;
+      const escapedResetLink = escapeHtml(resetLink);
 
       if (process.env.RESEND_API_KEY) {
         try {
@@ -181,31 +270,39 @@ async function startServer() {
               <h2>Recuperação de Senha</h2>
               <p>Você solicitou a redefinição da sua senha na Arco Growth.</p>
               <p>Clique no link abaixo para criar uma nova senha:</p>
-              <a href="${resetLink}">${resetLink}</a>
+              <a href="${escapedResetLink}">${escapedResetLink}</a>
               <p>Este link é válido por 1 hora.</p>
             `
           });
-          console.log(`✅ E-mail de recuperação enviado para ${email}`);
-        } catch (err) {
-          console.error('Erro ao enviar e-mail:', err);
+          console.log('✅ E-mail de recuperação processado.');
+        } catch (err: any) {
+          console.error('Erro ao enviar e-mail:', err?.message || err);
         }
-      } else {
-        console.log('\n🔑 [DEV] Link de recuperação de senha gerado:');
-        console.log(resetLink);
-        console.log('\n');
+      } else if (!IS_PRODUCTION) {
+        console.log('\n🔑 [DEV] Link de recuperação de senha gerado (apenas ambiente de desenvolvimento).');
       }
 
       res.json({ message: 'Se o e-mail existir, um link de recuperação foi enviado.' });
-    } catch (err) {
+    } catch (err: any) {
+      if (isDatabaseUnavailableError(err)) {
+        return res.status(503).json({ error: getDatabaseErrorMessage(err) });
+      }
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
 
-  app.post('/api/auth/reset-password', async (req, res) => {
-    const { token, password } = req.body;
+  app.post('/api/auth/reset-password', resetRateLimiter, async (req, res) => {
+    const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      return res.status(400).json({ error: 'Token inválido ou expirado.' });
+    }
+    if (password.length < 6 || password.length > 128) {
+      return res.status(400).json({ error: 'A senha deve ter entre 6 e 128 caracteres.' });
+    }
     
     try {
-      const userRes = await pool.query('SELECT * FROM users WHERE reset_token = $1 AND reset_token_expires > $2', [token, new Date().toISOString()]);
+      const userRes = await pool.query('SELECT id FROM users WHERE reset_token = $1 AND reset_token_expires > $2', [token, new Date().toISOString()]);
       const user = userRes.rows[0];
 
       if (!user) {
@@ -216,19 +313,22 @@ async function startServer() {
       await pool.query('UPDATE users SET password = $1, plain_password = $2, reset_token = NULL, reset_token_expires = NULL WHERE id = $3', [hash, password, user.id]);
 
       res.json({ success: true });
-    } catch (err) {
+    } catch (err: any) {
+      if (isDatabaseUnavailableError(err)) {
+        return res.status(503).json({ error: getDatabaseErrorMessage(err) });
+      }
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
 
   app.get('/api/auth/me', async (req, res) => {
     const authHeader = req.headers.authorization;
-    if (!authHeader) return res.status(401).json({ error: 'Não autorizado' });
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Não autorizado' });
     
-    const token = authHeader.split(' ')[1];
+    const token = authHeader.slice(7).trim();
     let decoded;
     try {
-      decoded = jwt.verify(token, JWT_SECRET) as any;
+      decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as any;
     } catch (err) {
       return res.status(401).json({ error: 'Token inválido' });
     }
@@ -255,10 +355,10 @@ async function startServer() {
   
   const authenticate = async (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;
-    if (!authHeader) return res.status(401).json({ error: 'Não autorizado' });
-    const token = authHeader.split(' ')[1];
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Não autorizado' });
+    const token = authHeader.slice(7).trim();
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as any;
       const userRes = await pool.query('SELECT id, role, expires_at FROM users WHERE id = $1', [decoded.id]);
       const user = userRes.rows[0];
       
@@ -273,6 +373,36 @@ async function startServer() {
     } catch (err) {
       res.status(401).json({ error: 'Token inválido' });
     }
+  };
+
+  // Read-only authorization helpers to prevent cross-course lesson/comment access (IDOR)
+  const hasLessonAccess = async (userId: number, role: string, lessonId: number): Promise<boolean> => {
+    if (role === 'ADMIN') return true;
+    const accessRes = await pool.query(
+      `SELECT 1
+       FROM lessons l
+       JOIN modules m ON l.module_id = m.id
+       JOIN user_access ua ON ua.course_id = m.course_id
+       WHERE l.id = $1 AND ua.user_id = $2
+       LIMIT 1`,
+      [lessonId, userId]
+    );
+    return accessRes.rows.length > 0;
+  };
+
+  const hasCommentAccess = async (userId: number, role: string, commentId: number): Promise<boolean> => {
+    if (role === 'ADMIN') return true;
+    const accessRes = await pool.query(
+      `SELECT 1
+       FROM lesson_comments lc
+       JOIN lessons l ON lc.lesson_id = l.id
+       JOIN modules m ON l.module_id = m.id
+       JOIN user_access ua ON ua.course_id = m.course_id
+       WHERE lc.id = $1 AND ua.user_id = $2
+       LIMIT 1`,
+      [commentId, userId]
+    );
+    return accessRes.rows.length > 0;
   };
 
   // Cursos do Cliente
@@ -357,17 +487,21 @@ async function startServer() {
 
   // Marcar/Desmarcar aula como concluída
   app.post('/api/client/lessons/:id/toggle', authenticate, async (req: any, res) => {
-    const { id } = req.params;
+    const lessonId = parsePositiveIntId(req.params.id);
+    if (!lessonId) return res.status(400).json({ error: 'ID de aula inválido' });
     const userId = req.user.id;
     
     try {
-      const existingRes = await pool.query('SELECT * FROM user_progress WHERE user_id = $1 AND lesson_id = $2', [userId, id]);
+      if (!(await hasLessonAccess(userId, req.user.role, lessonId))) {
+        return res.status(403).json({ error: 'Acesso negado a esta aula' });
+      }
+      const existingRes = await pool.query('SELECT * FROM user_progress WHERE user_id = $1 AND lesson_id = $2', [userId, lessonId]);
       
       if (existingRes.rows.length > 0) {
-        await pool.query('DELETE FROM user_progress WHERE user_id = $1 AND lesson_id = $2', [userId, id]);
+        await pool.query('DELETE FROM user_progress WHERE user_id = $1 AND lesson_id = $2', [userId, lessonId]);
         res.json({ completed: false });
       } else {
-        await pool.query('INSERT INTO user_progress (user_id, lesson_id) VALUES ($1, $2)', [userId, id]);
+        await pool.query('INSERT INTO user_progress (user_id, lesson_id) VALUES ($1, $2)', [userId, lessonId]);
         res.json({ completed: true });
       }
     } catch (err) {
@@ -377,14 +511,19 @@ async function startServer() {
 
   // Obter comentários de uma aula
   app.get('/api/client/lessons/:id/comments', authenticate, async (req: any, res) => {
+    const lessonId = parsePositiveIntId(req.params.id);
+    if (!lessonId) return res.status(400).json({ error: 'ID de aula inválido' });
     try {
+      if (!(await hasLessonAccess(req.user.id, req.user.role, lessonId))) {
+        return res.status(403).json({ error: 'Acesso negado a esta aula' });
+      }
       const commentsRes = await pool.query(`
         SELECT lc.id, lc.content, lc.created_at, lc.parent_id, u.name as user_name, u.role as user_role
         FROM lesson_comments lc
         JOIN users u ON lc.user_id = u.id
         WHERE lc.lesson_id = $1
         ORDER BY lc.created_at ASC
-      `, [req.params.id]);
+      `, [lessonId]);
 
       const comments = [];
       for (const comment of commentsRes.rows) {
@@ -413,20 +552,27 @@ async function startServer() {
 
   // Criar comentário em uma aula
   app.post('/api/client/lessons/:id/comments', authenticate, async (req: any, res) => {
-    const { content, parent_id } = req.body;
-    if (!content || !content.trim()) return res.status(400).json({ error: 'O comentário não pode ser vazio' });
+    const lessonId = parsePositiveIntId(req.params.id);
+    if (!lessonId) return res.status(400).json({ error: 'ID de aula inválido' });
+    const rawContent = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+    const parentId = req.body?.parent_id ? parsePositiveIntId(req.body.parent_id) : null;
+    if (!rawContent) return res.status(400).json({ error: 'O comentário não pode ser vazio' });
+    if (rawContent.length > 2000) return res.status(400).json({ error: 'O comentário excede o limite de 2000 caracteres' });
     try {
+      if (!(await hasLessonAccess(req.user.id, req.user.role, lessonId))) {
+        return res.status(403).json({ error: 'Acesso negado a esta aula' });
+      }
       const info = await pool.query(`
         INSERT INTO lesson_comments (lesson_id, user_id, content, parent_id)
         VALUES ($1, $2, $3, $4)
         RETURNING id, created_at, parent_id
-      `, [req.params.id, req.user.id, content, parent_id || null]);
+      `, [lessonId, req.user.id, rawContent, parentId]);
       const userRes = await pool.query('SELECT name, role FROM users WHERE id = $1', [req.user.id]);
       res.json({
         id: info.rows[0].id,
         created_at: info.rows[0].created_at,
         parent_id: info.rows[0].parent_id,
-        content,
+        content: rawContent,
         user_name: userRes.rows[0].name,
         user_role: userRes.rows[0].role,
         likes_count: 0,
@@ -440,17 +586,21 @@ async function startServer() {
 
   // Curtir/Descurtir um comentário
   app.post('/api/client/comments/:id/like', authenticate, async (req: any, res) => {
-    const { id } = req.params;
+    const commentId = parsePositiveIntId(req.params.id);
+    if (!commentId) return res.status(400).json({ error: 'ID de comentário inválido' });
     const userId = req.user.id;
     try {
-      const existing = await pool.query('SELECT 1 FROM lesson_comment_likes WHERE comment_id = $1 AND user_id = $2', [id, userId]);
+      if (!(await hasCommentAccess(userId, req.user.role, commentId))) {
+        return res.status(403).json({ error: 'Acesso negado a este comentário' });
+      }
+      const existing = await pool.query('SELECT 1 FROM lesson_comment_likes WHERE comment_id = $1 AND user_id = $2', [commentId, userId]);
       if (existing.rows.length > 0) {
-        await pool.query('DELETE FROM lesson_comment_likes WHERE comment_id = $1 AND user_id = $2', [id, userId]);
-        const countRes = await pool.query('SELECT COUNT(*) FROM lesson_comment_likes WHERE comment_id = $1', [id]);
+        await pool.query('DELETE FROM lesson_comment_likes WHERE comment_id = $1 AND user_id = $2', [commentId, userId]);
+        const countRes = await pool.query('SELECT COUNT(*) FROM lesson_comment_likes WHERE comment_id = $1', [commentId]);
         res.json({ liked: false, likes_count: parseInt(countRes.rows[0].count, 10) });
       } else {
-        await pool.query('INSERT INTO lesson_comment_likes (comment_id, user_id) VALUES ($1, $2)', [id, userId]);
-        const countRes = await pool.query('SELECT COUNT(*) FROM lesson_comment_likes WHERE comment_id = $1', [id]);
+        await pool.query('INSERT INTO lesson_comment_likes (comment_id, user_id) VALUES ($1, $2)', [commentId, userId]);
+        const countRes = await pool.query('SELECT COUNT(*) FROM lesson_comment_likes WHERE comment_id = $1', [commentId]);
         res.json({ liked: true, likes_count: parseInt(countRes.rows[0].count, 10) });
       }
     } catch (err) {
@@ -461,11 +611,16 @@ async function startServer() {
 
   // Obter avaliação da aula pelo usuário logado
   app.get('/api/client/lessons/:id/rating', authenticate, async (req: any, res) => {
+    const lessonId = parsePositiveIntId(req.params.id);
+    if (!lessonId) return res.status(400).json({ error: 'ID de aula inválido' });
     try {
+      if (!(await hasLessonAccess(req.user.id, req.user.role, lessonId))) {
+        return res.status(403).json({ error: 'Acesso negado a esta aula' });
+      }
       const ratingRes = await pool.query(`
         SELECT rating FROM lesson_ratings
         WHERE user_id = $1 AND lesson_id = $2
-      `, [req.user.id, req.params.id]);
+      `, [req.user.id, lessonId]);
       res.json({ rating: ratingRes.rows[0]?.rating || 0 });
     } catch (err) {
       console.error(err);
@@ -475,15 +630,20 @@ async function startServer() {
 
   // Salvar/Atualizar avaliação
   app.post('/api/client/lessons/:id/rating', authenticate, async (req: any, res) => {
-    const { rating } = req.body;
-    if (!rating || rating < 1 || rating > 5) return res.status(400).json({ error: 'Avaliação inválida' });
+    const lessonId = parsePositiveIntId(req.params.id);
+    if (!lessonId) return res.status(400).json({ error: 'ID de aula inválido' });
+    const rating = Number(req.body?.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ error: 'Avaliação inválida' });
     try {
+      if (!(await hasLessonAccess(req.user.id, req.user.role, lessonId))) {
+        return res.status(403).json({ error: 'Acesso negado a esta aula' });
+      }
       await pool.query(`
         INSERT INTO lesson_ratings (user_id, lesson_id, rating)
         VALUES ($1, $2, $3)
         ON CONFLICT (user_id, lesson_id)
         DO UPDATE SET rating = EXCLUDED.rating
-      `, [req.user.id, req.params.id, rating]);
+      `, [req.user.id, lessonId, rating]);
       res.json({ success: true, rating });
     } catch (err) {
       console.error(err);
@@ -570,8 +730,8 @@ async function startServer() {
       res.json({ success: true });
     } catch (err: any) {
       await client.query('ROLLBACK');
-      console.error('Erro ao reordenar módulos:', err);
-      res.status(500).json({ error: 'Erro no servidor: ' + (err.message || 'Erro ao reordenar módulos') });
+      console.error('Erro ao reordenar módulos:', err?.message || err);
+      res.status(500).json({ error: 'Erro no servidor ao reordenar módulos.' });
     } finally {
       client.release();
     }
@@ -618,6 +778,11 @@ async function startServer() {
   app.post('/api/admin/lessons', authenticate, async (req: any, res) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { module_id, title, video_url, content, order_index, file_url, duration } = req.body;
+    const safeVideoUrl = video_url ? sanitizeSafeUrl(video_url, { allowRelative: true }) : '';
+    const safeFileUrl = file_url ? sanitizeSafeUrl(file_url, { allowRelative: true }) : '';
+    if (safeVideoUrl === null || safeFileUrl === null) {
+      return res.status(400).json({ error: 'URL de vídeo ou material inválida. Use http://, https:// ou caminho relativo.' });
+    }
     const finalDuration = parseInt(duration) >= 0 ? parseInt(duration) : 15;
     try {
       let nextOrder = order_index;
@@ -625,7 +790,7 @@ async function startServer() {
         const maxRes = await pool.query('SELECT COALESCE(MAX(order_index), 0) + 1 as next_order FROM lessons WHERE module_id = $1', [module_id]);
         nextOrder = maxRes.rows[0].next_order;
       }
-      const info = await pool.query('INSERT INTO lessons (module_id, title, video_url, content, order_index, file_url, duration) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id', [module_id, title, video_url, content, nextOrder, file_url, finalDuration]);
+      const info = await pool.query('INSERT INTO lessons (module_id, title, video_url, content, order_index, file_url, duration) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id', [module_id, title, safeVideoUrl, content, nextOrder, safeFileUrl, finalDuration]);
       res.json({ id: info.rows[0].id });
     } catch (err) {
       res.status(500).json({ error: 'Erro no servidor' });
@@ -654,9 +819,9 @@ async function startServer() {
       console.log('Reordenação de aulas concluída com sucesso');
       res.json({ success: true });
     } catch (err: any) {
-      console.error('Erro ao reordenar aulas:', err);
+      console.error('Erro ao reordenar aulas:', err?.message || err);
       await client.query('ROLLBACK');
-      res.status(500).json({ error: 'Erro no servidor: ' + (err.message || 'Erro ao reordenar aulas') });
+      res.status(500).json({ error: 'Erro no servidor ao reordenar aulas.' });
     } finally {
       client.release();
     }
@@ -666,9 +831,14 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { id } = req.params;
     const { title, video_url, content, file_url, duration } = req.body;
+    const safeVideoUrl = video_url ? sanitizeSafeUrl(video_url, { allowRelative: true }) : '';
+    const safeFileUrl = file_url ? sanitizeSafeUrl(file_url, { allowRelative: true }) : '';
+    if (safeVideoUrl === null || safeFileUrl === null) {
+      return res.status(400).json({ error: 'URL de vídeo ou material inválida. Use http://, https:// ou caminho relativo.' });
+    }
     const finalDuration = parseInt(duration) >= 0 ? parseInt(duration) : 15;
     try {
-      await pool.query('UPDATE lessons SET title = $1, video_url = $2, content = $3, file_url = $4, duration = $5 WHERE id = $6', [title, video_url, content, file_url, finalDuration, id]);
+      await pool.query('UPDATE lessons SET title = $1, video_url = $2, content = $3, file_url = $4, duration = $5 WHERE id = $6', [title, safeVideoUrl, content, safeFileUrl, finalDuration, id]);
       res.json({ success: true });
     } catch (err) {
       res.status(500).json({ error: 'Erro no servidor' });
@@ -727,8 +897,8 @@ async function startServer() {
       res.json({ success: true });
     } catch (err: any) {
       await client.query('ROLLBACK');
-      console.error('Erro ao excluir curso:', err);
-      res.status(500).json({ error: 'Erro no servidor: ' + (err.message || 'Erro ao excluir curso') });
+      console.error('Erro ao excluir curso:', err?.message || err);
+      res.status(500).json({ error: 'Erro no servidor ao excluir curso.' });
     } finally {
       client.release();
     }
@@ -956,8 +1126,11 @@ async function startServer() {
       }
       
       res.json(result);
-    } catch (err) {
-      console.error('Erro no /api/settings:', err);
+    } catch (err: any) {
+      console.error('Erro no /api/settings:', err?.message || err);
+      if (isDatabaseUnavailableError(err)) {
+        return res.status(503).json({ error: getDatabaseErrorMessage(err), database: 'unavailable' });
+      }
       res.status(500).json({ error: 'Erro no servidor' });
     }
   });
@@ -1002,10 +1175,14 @@ async function startServer() {
       }
 
       if (banner_link !== undefined) {
+        const safeBannerLink = banner_link === '' ? '' : sanitizeSafeUrl(banner_link, { allowRelative: true });
+        if (safeBannerLink === null) {
+          return res.status(400).json({ error: 'Link do banner inválido. Use http://, https:// ou caminho relativo.' });
+        }
         await pool.query(`
           INSERT INTO settings (key, value) VALUES ($1, $2)
           ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
-        `, ['banner_link', banner_link]);
+        `, ['banner_link', safeBannerLink]);
       }
       
       const settingsRes = await pool.query('SELECT * FROM settings WHERE key IN ($1, $2, $3, $4)', ['banner_url', 'banner_mobile_url', 'banner_text', 'banner_link']);
@@ -1112,10 +1289,14 @@ async function startServer() {
       }
 
       if (url !== undefined) {
+        const safeCardUrl = url === '' ? '' : sanitizeSafeUrl(url, { allowRelative: true });
+        if (safeCardUrl === null) {
+          return res.status(400).json({ error: 'URL do card inválida. Use http://, https:// ou caminho relativo.' });
+        }
         await pool.query(`
           INSERT INTO settings (key, value) VALUES ($1, $2)
           ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
-        `, ['links_card_url', url]);
+        `, ['links_card_url', safeCardUrl]);
       }
 
       if (enabled !== undefined) {
@@ -1165,8 +1346,9 @@ async function startServer() {
   app.post('/api/admin/dashboard-links', authenticate, async (req: any, res) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { title, description, url, category, color_theme, image_url, icon, enabled, order_index } = req.body;
-    if (!title || !url) {
-      return res.status(400).json({ error: 'Título e URL são obrigatórios' });
+    const safeUrl = sanitizeSafeUrl(url, { allowRelative: true });
+    if (!title || !safeUrl) {
+      return res.status(400).json({ error: 'Título e URL válida (http/https ou rota interna) são obrigatórios' });
     }
     try {
       let nextOrder = order_index;
@@ -1178,7 +1360,7 @@ async function startServer() {
         INSERT INTO dashboard_links (title, description, url, category, color_theme, image_url, icon, order_index, enabled)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *
-      `, [title, description || '', url, category || 'FERRAMENTA', color_theme || 'blue', image_url || '', icon || 'link', nextOrder, enabled !== false]);
+      `, [title, description || '', safeUrl, category || 'FERRAMENTA', color_theme || 'blue', image_url || '', icon || 'link', nextOrder, enabled !== false]);
       res.json(insertRes.rows[0]);
     } catch (err) {
       console.error(err);
@@ -1216,6 +1398,11 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { id } = req.params;
     const { title, description, url, category, color_theme, image_url, icon, enabled, order_index } = req.body;
+    const safeUrl = url !== undefined ? sanitizeSafeUrl(url, { allowRelative: true }) : undefined;
+    const safeImageUrl = image_url !== undefined ? (image_url === '' ? '' : sanitizeSafeUrl(image_url, { allowRelative: true })) : undefined;
+    if (safeUrl === null || safeImageUrl === null) {
+      return res.status(400).json({ error: 'URL inválida. Use http://, https:// ou caminho relativo.' });
+    }
     try {
       const updateRes = await pool.query(`
         UPDATE dashboard_links
@@ -1230,7 +1417,7 @@ async function startServer() {
             order_index = COALESCE($9, order_index)
         WHERE id = $10
         RETURNING *
-      `, [title, description, url, category, color_theme, image_url, icon, enabled, order_index, id]);
+      `, [title, description, safeUrl ?? null, category, color_theme, safeImageUrl ?? null, icon, enabled, order_index, id]);
       res.json(updateRes.rows[0]);
     } catch (err) {
       console.error(err);
@@ -1280,15 +1467,16 @@ async function startServer() {
   app.post('/api/admin/library-links', authenticate, async (req: any, res) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { title, description, url, category, image_url } = req.body;
-    if (!title || !url) {
-      return res.status(400).json({ error: 'Título e URL são obrigatórios' });
+    const safeUrl = sanitizeSafeUrl(url, { allowRelative: false });
+    if (!title || !safeUrl) {
+      return res.status(400).json({ error: 'Título e URL válida (http/https) são obrigatórios' });
     }
     try {
       const insertRes = await pool.query(`
         INSERT INTO library_links (title, description, url, category, image_url)
         VALUES ($1, $2, $3, $4, $5)
         RETURNING *
-      `, [title, description || '', url, category || 'Geral', image_url || '']);
+      `, [title, description || '', safeUrl, category || 'Geral', image_url || '']);
       res.json(insertRes.rows[0]);
     } catch (err) {
       console.error(err);
@@ -1300,13 +1488,18 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { id } = req.params;
     const { title, description, url, category, image_url } = req.body;
+    const safeUrl = sanitizeSafeUrl(url, { allowRelative: false });
+    const safeImageUrl = image_url ? sanitizeSafeUrl(image_url, { allowRelative: true }) : '';
+    if (!title || !safeUrl || safeImageUrl === null) {
+      return res.status(400).json({ error: 'Título e URL válida (http/https) são obrigatórios' });
+    }
     try {
       const updateRes = await pool.query(`
         UPDATE library_links
         SET title = $1, description = $2, url = $3, category = $4, image_url = $5
         WHERE id = $6
         RETURNING *
-      `, [title, description, url, category, image_url, id]);
+      `, [title, description, safeUrl, category, safeImageUrl, id]);
       res.json(updateRes.rows[0]);
     } catch (err) {
       console.error(err);
@@ -1356,10 +1549,10 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { title, description, url, badge, button_label, icon, enabled, order_index } = req.body;
     const cleanTitle = typeof title === 'string' ? title.trim() : '';
-    const cleanUrl = typeof url === 'string' ? url.trim() : '';
+    const safeUrl = sanitizeSafeUrl(url, { allowRelative: true });
 
-    if (!cleanTitle || !cleanUrl) {
-      return res.status(400).json({ error: 'Título e URL de destino são obrigatórios.' });
+    if (!cleanTitle || !safeUrl) {
+      return res.status(400).json({ error: 'Título e URL válida (http/https ou rota interna) são obrigatórios.' });
     }
 
     try {
@@ -1375,7 +1568,7 @@ async function startServer() {
         [
           cleanTitle,
           typeof description === 'string' ? description.trim() : '',
-          cleanUrl,
+          safeUrl,
           (typeof badge === 'string' && badge.trim()) || 'SISTEMA INTERNO',
           (typeof button_label === 'string' && button_label.trim()) || 'Acessar Ferramenta',
           (typeof icon === 'string' && icon.trim()) || 'Calculator',
@@ -1424,8 +1617,12 @@ async function startServer() {
     if (title !== undefined && !String(title).trim()) {
       return res.status(400).json({ error: 'O título não pode ficar vazio.' });
     }
-    if (url !== undefined && !String(url).trim()) {
-      return res.status(400).json({ error: 'A URL de destino não pode ficar vazia.' });
+    let safeUpdatedUrl: string | null = null;
+    if (url !== undefined) {
+      safeUpdatedUrl = sanitizeSafeUrl(url, { allowRelative: true });
+      if (!safeUpdatedUrl) {
+        return res.status(400).json({ error: 'Informe uma URL válida (http/https ou rota interna).' });
+      }
     }
 
     try {
@@ -1444,7 +1641,7 @@ async function startServer() {
         [
           title !== undefined ? String(title).trim() : null,
           description !== undefined ? String(description).trim() : null,
-          url !== undefined ? String(url).trim() : null,
+          safeUpdatedUrl,
           badge !== undefined ? String(badge).trim() || 'SISTEMA INTERNO' : null,
           button_label !== undefined ? String(button_label).trim() || 'Acessar Ferramenta' : null,
           icon !== undefined ? String(icon).trim() : null,
@@ -1570,7 +1767,7 @@ async function startServer() {
       ]);
 
       if (updateRes.rows.length === 0) {
-        return res.status(440).json({ error: 'Registro não encontrado ou sem permissão' });
+        return res.status(404).json({ error: 'Registro não encontrado ou sem permissão' });
       }
 
       res.json(updateRes.rows[0]);
