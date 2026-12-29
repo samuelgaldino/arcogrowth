@@ -495,7 +495,8 @@ export function ClientCourse() {
                 src={formatVideoUrl(activeLesson.video_url)} 
                 className="absolute inset-0 w-full h-full"
                 frameBorder="0" 
-                allow="autoplay; fullscreen; picture-in-picture" 
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture" 
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               ></iframe>
             )

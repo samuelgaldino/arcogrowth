@@ -6,6 +6,7 @@ import {
   isValidEmail,
   parsePositiveIntId,
   sanitizeSafeUrl,
+  sanitizeVideoUrlOrIframe,
   hasValidImageMagicBytes,
   buildAllowedOrigins,
   isAllowedCorsOrigin,
@@ -306,17 +307,48 @@ test('isTrustedCsrfRequest blocks cross-site state changes and allows safe/same-
     }),
     true
   );
+
+  assert.equal(
+    isTrustedCsrfRequest({
+      method: 'POST',
+      origin: 'https://app-behind-proxy.example',
+      referer: undefined,
+      secFetchSite: 'same-origin',
+      requestHost: 'localhost:3000',
+      allowedOrigins: allowed,
+    }),
+    true
+  );
+});
+
+test('sanitizeVideoUrlOrIframe extracts safe iframe src URLs and rejects unsafe schemes', () => {
+  assert.equal(
+    sanitizeVideoUrlOrIframe('<iframe src="https://player.vimeo.com/video/123456" allowfullscreen></iframe>'),
+    'https://player.vimeo.com/video/123456'
+  );
+  assert.equal(
+    sanitizeVideoUrlOrIframe('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+  );
+  assert.equal(
+    sanitizeVideoUrlOrIframe('<iframe src="javascript:alert(1)"></iframe>'),
+    null
+  );
+  assert.equal(sanitizeVideoUrlOrIframe(''), '');
 });
 
 test('buildContentSecurityPolicy sets safe baseline directives and allows video embeds', () => {
   const prod = buildContentSecurityPolicy(true);
   assert.ok(prod.includes("object-src 'none'"));
   assert.ok(prod.includes("base-uri 'self'"));
-  assert.ok(prod.includes('https://www.youtube.com'));
-  assert.ok(prod.includes('https://player.vimeo.com'));
+  assert.ok(prod.includes("script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com"));
+  assert.ok(prod.includes("frame-src 'self' https:"));
+  assert.ok(prod.includes("img-src 'self' data: blob: https:"));
   assert.ok(!prod.includes('unsafe-eval'));
   assert.ok(!prod.includes('frame-ancestors'));
 
   const dev = buildContentSecurityPolicy(false);
   assert.ok(dev.includes("'unsafe-eval'"));
+  assert.ok(dev.includes('https://www.youtube.com'));
+  assert.ok(dev.includes('https://s.ytimg.com'));
 });

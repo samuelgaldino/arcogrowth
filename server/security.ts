@@ -47,6 +47,16 @@ export function sanitizeSafeUrl(raw: unknown, options: { allowRelative?: boolean
   }
 }
 
+export function sanitizeVideoUrlOrIframe(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+
+  const iframeMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  const candidate = iframeMatch && iframeMatch[1] ? iframeMatch[1].trim() : trimmed;
+  return sanitizeSafeUrl(candidate, { allowRelative: true });
+}
+
 export function hasValidImageMagicBytes(buffer: Buffer, mimeType: string): boolean {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false;
 
@@ -242,6 +252,7 @@ export function isTrustedCsrfRequest(params: {
 }): boolean {
   const method = params.method.toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
+  if (params.secFetchSite === 'same-origin') return true;
 
   if (params.origin) {
     return isAllowedCorsOrigin(params.origin, params.requestHost, params.allowedOrigins);
@@ -265,8 +276,8 @@ export function isTrustedCsrfRequest(params: {
 
 export function buildContentSecurityPolicy(isProduction: boolean): string {
   const scriptSrc = isProduction
-    ? "script-src 'self' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+    ? "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com"
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com";
 
   const connectSrc = isProduction
     ? "connect-src 'self' https:"
@@ -282,7 +293,8 @@ export function buildContentSecurityPolicy(isProduction: boolean): string {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
-    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com https://www.loom.com https://loom.com https://fast.wistia.net https://iframe.mediadelivery.net https://*.pandavideo.com.br",
+    "worker-src 'self' blob:",
+    "frame-src 'self' https:",
     connectSrc,
   ].join('; ');
 }

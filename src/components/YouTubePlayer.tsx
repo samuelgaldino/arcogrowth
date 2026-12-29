@@ -47,16 +47,47 @@ export function YouTubePlayer({ url, onComplete }: YouTubePlayerProps) {
   const [volume, setVolume] = useState(100);
   const [isMuted, setIsMuted] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [useFallbackEmbed, setUseFallbackEmbed] = useState(false);
 
-  // Load YouTube Iframe API Script
+  // Load YouTube Iframe API Script (with automatic fallback if blocked)
   useEffect(() => {
-    if (!window.YT) {
+    setUseFallbackEmbed(false);
+    if (window.YT && window.YT.Player) return;
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+    const onError = () => setUseFallbackEmbed(true);
+
+    if (existingScript) {
+      existingScript.addEventListener('error', onError);
+    } else {
       const tag = document.createElement('script');
       tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      tag.addEventListener('error', onError);
       const firstScriptTag = document.getElementsByTagName('script')[0];
-      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+      if (firstScriptTag?.parentNode) {
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+      } else {
+        document.head.appendChild(tag);
+      }
     }
-  }, []);
+
+    const fallbackTimer = setTimeout(() => {
+      if (!window.YT || !window.YT.Player) {
+        setUseFallbackEmbed(true);
+      }
+    }, 4500);
+
+    return () => {
+      clearTimeout(fallbackTimer);
+      const script = document.querySelector<HTMLScriptElement>(
+        'script[src="https://www.youtube.com/iframe_api"]'
+      );
+      script?.removeEventListener('error', onError);
+    };
+  }, [videoId]);
 
   // Initialize YT Player when script is ready and video ID changes
   useEffect(() => {
@@ -246,6 +277,20 @@ export function YouTubePlayer({ url, onComplete }: YouTubePlayerProps) {
       <div className="absolute inset-0 flex items-center justify-center text-white/50 bg-black">
         Link de vídeo inválido.
       </div>
+    );
+  }
+
+  if (useFallbackEmbed) {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${videoId}?rel=0&playsinline=1&modestbranding=1`}
+        title="Player de vídeo"
+        className="absolute inset-0 w-full h-full"
+        frameBorder="0"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
     );
   }
 

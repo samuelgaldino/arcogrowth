@@ -19,6 +19,7 @@ import {
   parsePositiveIntId,
   resolveJwtSecret,
   sanitizeSafeUrl,
+  sanitizeVideoUrlOrIframe,
   serializeSessionCookie,
   validateStrongPassword,
 } from './server/security';
@@ -65,7 +66,8 @@ const isRequestSecure = (req: express.Request): boolean => {
   const proto = typeof req.headers['x-forwarded-proto'] === 'string'
     ? req.headers['x-forwarded-proto'].split(',')[0].trim().toLowerCase()
     : '';
-  return req.secure || proto === 'https';
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin.toLowerCase() : '';
+  return req.secure || proto === 'https' || origin.startsWith('https://');
 };
 
 const getRequestHost = (req: express.Request): string | undefined =>
@@ -840,7 +842,7 @@ async function startServer() {
   app.post('/api/admin/lessons', authenticate, async (req: any, res) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { module_id, title, video_url, content, order_index, file_url, duration } = req.body;
-    const safeVideoUrl = video_url ? sanitizeSafeUrl(video_url, { allowRelative: true }) : '';
+    const safeVideoUrl = video_url ? sanitizeVideoUrlOrIframe(video_url) : '';
     const safeFileUrl = file_url ? sanitizeSafeUrl(file_url, { allowRelative: true }) : '';
     if (safeVideoUrl === null || safeFileUrl === null) {
       return res.status(400).json({ error: 'URL de vídeo ou material inválida. Use http://, https:// ou caminho relativo.' });
@@ -893,7 +895,7 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { id } = req.params;
     const { title, video_url, content, file_url, duration } = req.body;
-    const safeVideoUrl = video_url ? sanitizeSafeUrl(video_url, { allowRelative: true }) : '';
+    const safeVideoUrl = video_url ? sanitizeVideoUrlOrIframe(video_url) : '';
     const safeFileUrl = file_url ? sanitizeSafeUrl(file_url, { allowRelative: true }) : '';
     if (safeVideoUrl === null || safeFileUrl === null) {
       return res.status(400).json({ error: 'URL de vídeo ou material inválida. Use http://, https:// ou caminho relativo.' });
