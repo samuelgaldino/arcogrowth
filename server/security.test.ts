@@ -11,6 +11,16 @@ import {
   isAllowedCorsOrigin,
   createRateLimiter,
   escapeHtml,
+  validateStrongPassword,
+  hashResetToken,
+  parseCookies,
+  serializeSessionCookie,
+  clearSessionCookie,
+  extractBearerToken,
+  extractRequestToken,
+  isTrustedCsrfRequest,
+  buildContentSecurityPolicy,
+  buildEmailIpKey,
 } from './security.ts';
 
 test('resolveJwtSecret uses configured secret when >= 16 chars and falls back to ephemeral random key otherwise', () => {
@@ -106,11 +116,15 @@ test('buildAllowedOrigins and isAllowedCorsOrigin allow configured and same-host
   assert.equal(isAllowedCorsOrigin('https://evil.example', 'localhost:3000', devOrigins), false);
 });
 
-test('createRateLimiter enforces maxRequests and sets Retry-After on HTTP 429', () => {
-  const limiter = createRateLimiter({ windowMs: 60_000, maxRequests: 2 });
+test('createRateLimiter enforces maxRequests and supports custom keyFn (IP + email)', () => {
+  const limiter = createRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 2,
+    keyFn: buildEmailIpKey,
+  });
 
-  const makeReq = (ip: string) =>
-    ({ ip, socket: { remoteAddress: ip } }) as unknown as Request;
+  const makeReq = (ip: string, email?: string) =>
+    ({ ip, socket: { remoteAddress: ip }, body: email ? { email } : {} }) as unknown as Request;
 
   const makeRes = () => {
     const headers: Record<string, string> = {};
@@ -146,20 +160,17 @@ test('createRateLimiter enforces maxRequests and sets Retry-After on HTTP 429', 
   };
 
   let passed = 0;
-  const r1 = makeRes();
-  limiter(makeReq('10.0.0.1'), r1, () => { passed += 1; });
-  const r2 = makeRes();
-  limiter(makeReq('10.0.0.1'), r2, () => { passed += 1; });
-  const r3 = makeRes();
-  limiter(makeReq('10.0.0.1'), r3, () => { passed += 1; });
+  limiter(makeReq('10.0.0.1', 'a@exemplo.com'), makeRes(), () => { passed += 1; });
+  limiter(makeReq('10.0.0.1', 'A@EXEMPLO.COM'), makeRes(), () => { passed += 1; });
+  const blocked = makeRes();
+  limiter(makeReq('10.0.0.1', 'a@exemplo.com'), blocked, () => { passed += 1; });
 
   assert.equal(passed, 2);
-  assert.equal(r3.statusCode, 429);
-  assert.ok(Number(r3.headers['Retry-After']) >= 1);
+  assert.equal(blocked.statusCode, 429);
+  assert.ok(Number(blocked.headers['Retry-After']) >= 1);
 
-  // Different IP is unaffected
-  const other = makeRes();
-  limiter(makeReq('10.0.0.2'), other, () => { passed += 1; });
+  // Different email on same IP has its own bucket
+  limiter(makeReq('10.0.0.1', 'b@exemplo.com'), makeRes(), () => { passed += 1; });
   assert.equal(passed, 3);
 });
 
@@ -168,4 +179,144 @@ test('escapeHtml neutralizes special HTML characters', () => {
     escapeHtml('<a href="x" onclick=\'y\'>&</a>'),
     '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;&lt;/a&gt;'
   );
+});
+
+test('validateStrongPassword enforces min length 8 and rejects weak/blank passwords', () => {
+  assert.equal(validateStrongPassword('Arco@2026!').ok, true);
+  assert.equal(validateStrongPassword('1234567').ok, false);
+  assert.equal(validateStrongPassword('12345678').ok, false);
+  assert.equal(validateStrongPassword('senha123').ok, false);
+  assert.equal(validateStrongPassword('        ').ok, false);
+  assert.equal(validateStrongPassword('a'.repeat(129)).ok, false);
+  assert.equal(validateStrongPassword(null).ok, false);
+});
+
+test('hashResetToken produces deterministic 64-char SHA-256 hex digest different from input', () => {
+  const raw = 'a'.repeat(64);
+  const hashed = hashResetToken(raw);
+  assert.equal(hashed.length, 64);
+  assert.match(hashed, /^[a-f0-9]{64}$/);
+  assert.notEqual(hashed, raw);
+  assert.equal(hashed, hashResetToken(raw));
+});
+
+test('cookie serialization, clearing, parsing, and token extraction work safely', () => {
+  const prodCookie = serializeSessionCookie('jwt.abc.def', true);
+  assert.ok(prodCookie.includes('arco_session=jwt.abc.def'));
+  assert.ok(prodCookie.includes('HttpOnly'));
+  assert.ok(prodCookie.includes('SameSite=None'));
+  assert.ok(prodCookie.includes('Secure'));
+  assert.ok(prodCookie.includes('Partitioned'));
+
+  const devCookie = serializeSessionCookie('jwt.abc.def', false);
+  assert.ok(devCookie.includes('HttpOnly'));
+  assert.ok(devCookie.includes('SameSite=Lax'));
+  assert.ok(!devCookie.includes('Secure'));
+
+  const cleared = clearSessionCookie(true);
+  assert.ok(cleared.includes('Max-Age=0'));
+  assert.ok(cleared.includes('HttpOnly'));
+
+  const parsed = parseCookies('foo=bar; arco_session=tok%2E123; bad=%E0%A4%A');
+  assert.equal(parsed.foo, 'bar');
+  assert.equal(parsed.arco_session, 'tok.123');
+  assert.equal(parsed.bad, '%E0%A4%A');
+
+  assert.equal(extractBearerToken('Bearer null'), null);
+  assert.equal(extractBearerToken('Bearer cookie'), null);
+  assert.equal(extractBearerToken('Bearer undefined'), null);
+  assert.equal(extractBearerToken('Bearer real.jwt.token'), 'real.jwt.token');
+
+  const reqWithSentinelAndCookie = {
+    headers: { authorization: 'Bearer cookie', cookie: 'arco_session=cookie.jwt.token' },
+  } as unknown as Request;
+  assert.deepEqual(extractRequestToken(reqWithSentinelAndCookie), {
+    token: 'cookie.jwt.token',
+    source: 'cookie',
+  });
+
+  const reqWithRealBearer = {
+    headers: { authorization: 'Bearer api.jwt.token', cookie: 'arco_session=cookie.jwt.token' },
+  } as unknown as Request;
+  assert.deepEqual(extractRequestToken(reqWithRealBearer), {
+    token: 'api.jwt.token',
+    source: 'bearer',
+  });
+});
+
+test('isTrustedCsrfRequest blocks cross-site state changes and allows safe/same-origin requests', () => {
+  const allowed = buildAllowedOrigins('https://app.exemplo.com', true);
+
+  assert.equal(
+    isTrustedCsrfRequest({
+      method: 'GET',
+      origin: 'https://evil.example',
+      referer: undefined,
+      secFetchSite: 'cross-site',
+      requestHost: 'app.exemplo.com',
+      allowedOrigins: allowed,
+    }),
+    true
+  );
+
+  assert.equal(
+    isTrustedCsrfRequest({
+      method: 'POST',
+      origin: 'https://evil.example',
+      referer: undefined,
+      secFetchSite: 'cross-site',
+      requestHost: 'app.exemplo.com',
+      allowedOrigins: allowed,
+    }),
+    false
+  );
+
+  assert.equal(
+    isTrustedCsrfRequest({
+      method: 'POST',
+      origin: undefined,
+      referer: 'https://evil.example/form',
+      secFetchSite: undefined,
+      requestHost: 'app.exemplo.com',
+      allowedOrigins: allowed,
+    }),
+    false
+  );
+
+  assert.equal(
+    isTrustedCsrfRequest({
+      method: 'POST',
+      origin: undefined,
+      referer: undefined,
+      secFetchSite: 'cross-site',
+      requestHost: 'app.exemplo.com',
+      allowedOrigins: allowed,
+    }),
+    false
+  );
+
+  assert.equal(
+    isTrustedCsrfRequest({
+      method: 'POST',
+      origin: 'https://app.exemplo.com',
+      referer: undefined,
+      secFetchSite: 'same-origin',
+      requestHost: 'app.exemplo.com',
+      allowedOrigins: allowed,
+    }),
+    true
+  );
+});
+
+test('buildContentSecurityPolicy sets safe baseline directives and allows video embeds', () => {
+  const prod = buildContentSecurityPolicy(true);
+  assert.ok(prod.includes("object-src 'none'"));
+  assert.ok(prod.includes("base-uri 'self'"));
+  assert.ok(prod.includes('https://www.youtube.com'));
+  assert.ok(prod.includes('https://player.vimeo.com'));
+  assert.ok(!prod.includes('unsafe-eval'));
+  assert.ok(!prod.includes('frame-ancestors'));
+
+  const dev = buildContentSecurityPolicy(false);
+  assert.ok(dev.includes("'unsafe-eval'"));
 });

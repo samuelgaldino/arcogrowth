@@ -12,36 +12,36 @@ type AuthContextType = {
   token: string | null;
   viewMode: 'ADMIN' | 'CLIENT';
   setViewMode: (mode: 'ADMIN' | 'CLIENT') => void;
-  login: (token: string, user: User) => void;
+  login: (newToken: string | null | undefined, newUser: User) => void;
   logout: () => void;
   isLoading: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const COOKIE_SESSION_SENTINEL = 'cookie';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => {
-    if (!localStorage.getItem('arco_force_login_v1')) {
-      localStorage.removeItem('arco_token');
-      localStorage.setItem('arco_force_login_v1', '1');
-      return null;
-    }
-    return localStorage.getItem('arco_token');
-  });
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'ADMIN' | 'CLIENT'>('CLIENT');
 
   useEffect(() => {
     let cancelled = false;
+    // Purge legacy JWT from localStorage now that sessions use HttpOnly cookies
+    localStorage.removeItem('arco_token');
 
-    if (token) {
-      fetch('/api/auth/me', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+    if (!localStorage.getItem('arco_force_login_v1')) {
+      localStorage.setItem('arco_force_login_v1', '1');
+      setIsLoading(false);
+      return;
+    }
+
+    fetch('/api/auth/me', {
+      credentials: 'include',
+    })
       .then(async (res) => {
         if (res.status === 401 || res.status === 403) {
-          localStorage.removeItem('arco_token');
           if (!cancelled) {
             setToken(null);
             setUser(null);
@@ -56,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .then(data => {
         if (!cancelled && data && data.user) {
+          setToken(COOKIE_SESSION_SENTINEL);
           setUser(data.user);
           setViewMode(data.user.role);
           setIsLoading(false);
@@ -65,19 +66,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error('Erro ao buscar usuário:', err);
         if (!cancelled) setIsLoading(false);
       });
-    } else {
-      setIsLoading(false);
-    }
 
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, []);
 
-  const login = (newToken: string, newUser: User) => {
+  const login = (_newToken: string | null | undefined, newUser: User) => {
     sessionStorage.removeItem('arco_manual_logout');
-    localStorage.setItem('arco_token', newToken);
-    setToken(newToken);
+    localStorage.removeItem('arco_token');
+    setToken(COOKIE_SESSION_SENTINEL);
     setUser(newUser);
     setViewMode(newUser.role);
   };
@@ -85,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     sessionStorage.setItem('arco_manual_logout', '1');
     localStorage.removeItem('arco_token');
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
     setToken(null);
     setUser(null);
     setViewMode('CLIENT');

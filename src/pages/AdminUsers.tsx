@@ -359,8 +359,8 @@ export function AdminUsers() {
       setEditError('Informe um e-mail válido.');
       return;
     }
-    if (cleanPassword && cleanPassword.length < 4) {
-      setEditError('A nova senha precisa ter pelo menos 4 caracteres.');
+    if (cleanPassword && cleanPassword.length < 8) {
+      setEditError('A nova senha precisa ter pelo menos 8 caracteres.');
       return;
     }
 
@@ -774,7 +774,7 @@ export function AdminUsers() {
                   </button>
                 </div>
                 <p className="text-xs text-[var(--muted-foreground)] mt-1.5">
-                  Preencha apenas se quiser alterar a senha (mínimo de 4 caracteres).
+                  Preencha apenas se quiser alterar a senha (mínimo de 8 caracteres).
                 </p>
               </div>
 

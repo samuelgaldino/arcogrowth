@@ -6,13 +6,21 @@ import { getDatabaseErrorMessage, isDatabaseUnavailableError } from './server/db
 import { storeImage, supportedImageTypes } from './server/images';
 import {
   buildAllowedOrigins,
+  buildContentSecurityPolicy,
+  buildEmailIpKey,
+  clearSessionCookie,
   createRateLimiter,
   escapeHtml,
+  extractRequestToken,
+  hashResetToken,
   isAllowedCorsOrigin,
+  isTrustedCsrfRequest,
   isValidEmail,
   parsePositiveIntId,
   resolveJwtSecret,
   sanitizeSafeUrl,
+  serializeSessionCookie,
+  validateStrongPassword,
 } from './server/security';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -38,11 +46,32 @@ const authRateLimiter = createRateLimiter({
   message: 'Muitas tentativas de autenticação. Aguarde alguns minutos e tente novamente.',
 });
 
+const emailAuthRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 10,
+  keyFn: buildEmailIpKey,
+  message: 'Muitas tentativas para esta conta. Aguarde alguns minutos e tente novamente.',
+});
+
 const resetRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   maxRequests: 10,
   message: 'Muitas solicitações de recuperação de senha. Aguarde alguns minutos e tente novamente.',
 });
+
+const contentSecurityPolicy = buildContentSecurityPolicy(IS_PRODUCTION);
+
+const isRequestSecure = (req: express.Request): boolean => {
+  const proto = typeof req.headers['x-forwarded-proto'] === 'string'
+    ? req.headers['x-forwarded-proto'].split(',')[0].trim().toLowerCase()
+    : '';
+  return req.secure || proto === 'https';
+};
+
+const getRequestHost = (req: express.Request): string | undefined =>
+  typeof req.headers['x-forwarded-host'] === 'string'
+    ? req.headers['x-forwarded-host'].split(',')[0].trim()
+    : req.headers.host;
 
 // Configuração do Multer para upload de imagens (em memória para salvar no banco e/ou ImgBB)
 const upload = multer({ 
@@ -69,7 +98,8 @@ async function startServer() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    if (IS_PRODUCTION && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
+    res.setHeader('Content-Security-Policy', contentSecurityPolicy);
+    if (IS_PRODUCTION && isRequestSecure(req)) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
     next();
@@ -77,13 +107,12 @@ async function startServer() {
 
   app.use(cors((req, callback) => {
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
-    const reqHost = typeof req.headers['x-forwarded-host'] === 'string'
-      ? req.headers['x-forwarded-host'].split(',')[0].trim()
-      : req.headers.host;
+    const reqHost = getRequestHost(req);
 
     if (isAllowedCorsOrigin(origin, reqHost, allowedCorsOrigins)) {
       callback(null, {
         origin: origin || false,
+        credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
         maxAge: 600,
@@ -93,6 +122,29 @@ async function startServer() {
     }
   }));
   app.use(express.json({ limit: '100kb' }));
+
+  // CSRF origin guard for state-changing API requests (cookie sessions and auth endpoints)
+  app.use('/api', (req, res, next) => {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+    const referer = typeof req.headers.referer === 'string' ? req.headers.referer : undefined;
+    const secFetchSite = typeof req.headers['sec-fetch-site'] === 'string' ? req.headers['sec-fetch-site'] : undefined;
+    const { source } = extractRequestToken(req);
+
+    if (source === 'bearer') return next();
+
+    const ok = isTrustedCsrfRequest({
+      method: req.method,
+      origin,
+      referer,
+      secFetchSite,
+      requestHost: getRequestHost(req),
+      allowedOrigins: allowedCorsOrigins,
+    });
+    if (!ok) {
+      return res.status(403).json({ error: 'Origem não autorizada para esta operação.' });
+    }
+    next();
+  });
 
   // Servir uploads locais estáticos com cache de 7 dias e proteção contra MIME sniffing
   const uploadsDir = path.join(process.cwd(), 'uploads');
@@ -130,7 +182,7 @@ async function startServer() {
   // ==========================================
   // ROTAS DE AUTENTICAÇÃO
   // ==========================================
-  app.post('/api/auth/register', authRateLimiter, async (req, res) => {
+  app.post('/api/auth/register', authRateLimiter, emailAuthRateLimiter, async (req, res) => {
     const cleanEmail = isValidEmail(req.body?.email) ? req.body.email.trim().toLowerCase() : '';
     const cleanName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
@@ -138,12 +190,13 @@ async function startServer() {
     if (!cleanEmail || !cleanName || cleanName.length > 150) {
       return res.status(400).json({ error: 'Informe um nome e e-mail válidos.' });
     }
-    if (password.length < 6 || password.length > 128) {
-      return res.status(400).json({ error: 'A senha deve ter entre 6 e 128 caracteres.' });
+    const passwordCheck = validateStrongPassword(password);
+    if (!passwordCheck.ok) {
+      return res.status(400).json({ error: passwordCheck.error });
     }
     
     try {
-      const hash = bcrypt.hashSync(password, 10);
+      const hash = await bcrypt.hash(password, 10);
       // Todos os cadastros começam sem acesso a nenhum curso (curso travado)
       const info = await pool.query(
         'INSERT INTO users (email, password, plain_password, name, role) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, name, role', 
@@ -152,9 +205,10 @@ async function startServer() {
       
       const user = info.rows[0];
       const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
+      res.setHeader('Set-Cookie', serializeSessionCookie(token, isRequestSecure(req)));
       
       res.json({ 
-        token, 
+        sessionMode: 'cookie',
         user: { id: user.id, email: user.email, name: user.name, role: user.role } 
       });
     } catch (err: any) {
@@ -165,7 +219,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/auth/login', authRateLimiter, async (req, res) => {
+  app.post('/api/auth/login', authRateLimiter, emailAuthRateLimiter, async (req, res) => {
     const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (!rawEmail || !password || password.length > 128) {
@@ -180,7 +234,7 @@ async function startServer() {
         return res.status(401).json({ error: 'E-mail ou senha incorretos' });
       }
 
-      const valid = bcrypt.compareSync(password, user.password);
+      const valid = await bcrypt.compare(password, user.password);
       if (!valid) {
         return res.status(401).json({ error: 'E-mail ou senha incorretos' });
       }
@@ -190,8 +244,9 @@ async function startServer() {
       }
 
       const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
+      res.setHeader('Set-Cookie', serializeSessionCookie(token, isRequestSecure(req)));
       res.json({ 
-        token, 
+        sessionMode: 'cookie',
         user: { id: user.id, email: user.email, name: user.name, role: user.role } 
       });
     } catch (err: any) {
@@ -201,6 +256,11 @@ async function startServer() {
       }
       res.status(500).json({ error: 'Erro no servidor' });
     }
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    res.setHeader('Set-Cookie', clearSessionCookie(isRequestSecure(req)));
+    res.json({ success: true });
   });
 
   app.get('/api/health', async (req, res) => {
@@ -228,8 +288,9 @@ async function startServer() {
         return res.status(404).json({ error: 'Administrador não encontrado' });
       }
       const token = jwt.sign({ id: admin.id, role: admin.role }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
+      res.setHeader('Set-Cookie', serializeSessionCookie(token, isRequestSecure(req)));
       res.json({
-        token,
+        sessionMode: 'cookie',
         user: { id: admin.id, email: admin.email, name: admin.name, role: admin.role }
       });
     } catch (err: any) {
@@ -238,7 +299,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/auth/forgot-password', resetRateLimiter, async (req, res) => {
+  app.post('/api/auth/forgot-password', resetRateLimiter, emailAuthRateLimiter, async (req, res) => {
     const email = isValidEmail(req.body?.email) ? req.body.email.trim().toLowerCase() : '';
     if (!email) {
       return res.json({ message: 'Se o e-mail existir, um link de recuperação foi enviado.' });
@@ -251,9 +312,10 @@ async function startServer() {
       if (!user) return res.json({ message: 'Se o e-mail existir, um link de recuperação foi enviado.' });
 
       const token = crypto.randomBytes(32).toString('hex');
+      const tokenHash = hashResetToken(token);
       const expires = new Date(Date.now() + 3600000).toISOString(); // 1 hora de validade
 
-      await pool.query('UPDATE users SET reset_token = $1, reset_token_expires = $2 WHERE id = $3', [token, expires, user.id]);
+      await pool.query('UPDATE users SET reset_token = $1, reset_token_expires = $2 WHERE id = $3', [tokenHash, expires, user.id]);
 
       const safeAppUrl = sanitizeSafeUrl(process.env.APP_URL || 'http://localhost:3000') || 'http://localhost:3000';
       const resetLink = `${safeAppUrl.replace(/\/$/, '')}/reset-password?token=${token}`;
@@ -297,19 +359,21 @@ async function startServer() {
     if (!/^[a-f0-9]{64}$/.test(token)) {
       return res.status(400).json({ error: 'Token inválido ou expirado.' });
     }
-    if (password.length < 6 || password.length > 128) {
-      return res.status(400).json({ error: 'A senha deve ter entre 6 e 128 caracteres.' });
+    const passwordCheck = validateStrongPassword(password);
+    if (!passwordCheck.ok) {
+      return res.status(400).json({ error: passwordCheck.error });
     }
     
     try {
-      const userRes = await pool.query('SELECT id FROM users WHERE reset_token = $1 AND reset_token_expires > $2', [token, new Date().toISOString()]);
+      const tokenHash = hashResetToken(token);
+      const userRes = await pool.query('SELECT id FROM users WHERE reset_token = $1 AND reset_token_expires > $2', [tokenHash, new Date().toISOString()]);
       const user = userRes.rows[0];
 
       if (!user) {
         return res.status(400).json({ error: 'Token inválido ou expirado.' });
       }
 
-      const hash = bcrypt.hashSync(password, 10);
+      const hash = await bcrypt.hash(password, 10);
       await pool.query('UPDATE users SET password = $1, plain_password = $2, reset_token = NULL, reset_token_expires = NULL WHERE id = $3', [hash, password, user.id]);
 
       res.json({ success: true });
@@ -322,10 +386,9 @@ async function startServer() {
   });
 
   app.get('/api/auth/me', async (req, res) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Não autorizado' });
-    
-    const token = authHeader.slice(7).trim();
+    const { token } = extractRequestToken(req);
+    if (!token) return res.status(401).json({ error: 'Não autorizado' });
+
     let decoded;
     try {
       decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as any;
@@ -354,9 +417,8 @@ async function startServer() {
   // ==========================================
   
   const authenticate = async (req: any, res: any, next: any) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Não autorizado' });
-    const token = authHeader.slice(7).trim();
+    const { token } = extractRequestToken(req);
+    if (!token) return res.status(401).json({ error: 'Não autorizado' });
     try {
       const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as any;
       const userRes = await pool.query('SELECT id, role, expires_at FROM users WHERE id = $1', [decoded.id]);
@@ -972,15 +1034,27 @@ async function startServer() {
   app.post('/api/admin/users', authenticate, async (req: any, res) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { email, name, password, expires_in_months } = req.body;
+    const cleanEmail = isValidEmail(email) ? email.trim().toLowerCase() : '';
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const passwordCheck = validateStrongPassword(password);
+    if (!cleanEmail || !cleanName || cleanName.length > 150) {
+      return res.status(400).json({ error: 'Informe um nome e e-mail válidos.' });
+    }
+    if (!passwordCheck.ok) {
+      return res.status(400).json({ error: passwordCheck.error });
+    }
     try {
-      const hash = bcrypt.hashSync(password, 10);
+      const hash = await bcrypt.hash(password, 10);
       let expiresAt = null;
       if (expires_in_months) {
-        const date = new Date();
-        date.setMonth(date.getMonth() + parseInt(expires_in_months));
-        expiresAt = date.toISOString();
+        const months = parsePositiveIntId(expires_in_months);
+        if (months) {
+          const date = new Date();
+          date.setMonth(date.getMonth() + months);
+          expiresAt = date.toISOString();
+        }
       }
-      const info = await pool.query('INSERT INTO users (email, password, plain_password, name, role, expires_at) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [email, hash, password, name, 'CLIENT', expiresAt]);
+      const info = await pool.query('INSERT INTO users (email, password, plain_password, name, role, expires_at) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [cleanEmail, hash, password, cleanName, 'CLIENT', expiresAt]);
       res.json({ id: info.rows[0].id });
     } catch (err) {
       res.status(400).json({ error: 'E-mail já cadastrado' });
@@ -1015,8 +1089,11 @@ async function startServer() {
     if (!cleanEmail || !cleanEmail.includes('@')) {
       return res.status(400).json({ error: 'Informe um e-mail válido.' });
     }
-    if (cleanPassword && cleanPassword.length < 4) {
-      return res.status(400).json({ error: 'A nova senha deve conter pelo menos 4 caracteres.' });
+    if (cleanPassword) {
+      const passwordCheck = validateStrongPassword(cleanPassword);
+      if (!passwordCheck.ok) {
+        return res.status(400).json({ error: passwordCheck.error });
+      }
     }
 
     try {
@@ -1034,7 +1111,7 @@ async function startServer() {
       }
 
       if (cleanPassword) {
-        const hash = bcrypt.hashSync(cleanPassword, 10);
+        const hash = await bcrypt.hash(cleanPassword, 10);
         await pool.query(
           'UPDATE users SET name = $1, email = $2, password = $3, plain_password = $4 WHERE id = $5',
           [cleanName, cleanEmail, hash, cleanPassword, id]
@@ -1062,17 +1139,17 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { id } = req.params;
     const { password } = req.body;
-    
-    if (!password || password.trim().length < 4) {
-      return res.status(400).json({ error: 'A senha deve conter pelo menos 4 caracteres.' });
+    const passwordCheck = validateStrongPassword(password);
+    if (!passwordCheck.ok) {
+      return res.status(400).json({ error: passwordCheck.error });
     }
 
     try {
-      const hash = bcrypt.hashSync(password, 10);
+      const hash = await bcrypt.hash(password, 10);
       await pool.query('UPDATE users SET password = $1, plain_password = $2 WHERE id = $3', [hash, password, id]);
-      res.json({ success: true, message: 'Senha updated com sucesso!' });
+      res.json({ success: true, message: 'Senha atualizada com sucesso!' });
     } catch (err) {
-      res.status(500).json({ error: 'Erro no servidor ao deparar com a atualização da senha.' });
+      res.status(500).json({ error: 'Erro no servidor ao atualizar a senha.' });
     }
   });
 
@@ -1347,7 +1424,8 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { title, description, url, category, color_theme, image_url, icon, enabled, order_index } = req.body;
     const safeUrl = sanitizeSafeUrl(url, { allowRelative: true });
-    if (!title || !safeUrl) {
+    const safeImageUrl = image_url ? sanitizeSafeUrl(image_url, { allowRelative: true }) : '';
+    if (!title || !safeUrl || safeImageUrl === null) {
       return res.status(400).json({ error: 'Título e URL válida (http/https ou rota interna) são obrigatórios' });
     }
     try {
@@ -1360,7 +1438,7 @@ async function startServer() {
         INSERT INTO dashboard_links (title, description, url, category, color_theme, image_url, icon, order_index, enabled)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *
-      `, [title, description || '', safeUrl, category || 'FERRAMENTA', color_theme || 'blue', image_url || '', icon || 'link', nextOrder, enabled !== false]);
+      `, [title, description || '', safeUrl, category || 'FERRAMENTA', color_theme || 'blue', safeImageUrl, icon || 'link', nextOrder, enabled !== false]);
       res.json(insertRes.rows[0]);
     } catch (err) {
       console.error(err);
@@ -1468,7 +1546,8 @@ async function startServer() {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Acesso negado' });
     const { title, description, url, category, image_url } = req.body;
     const safeUrl = sanitizeSafeUrl(url, { allowRelative: false });
-    if (!title || !safeUrl) {
+    const safeImageUrl = image_url ? sanitizeSafeUrl(image_url, { allowRelative: true }) : '';
+    if (!title || !safeUrl || safeImageUrl === null) {
       return res.status(400).json({ error: 'Título e URL válida (http/https) são obrigatórios' });
     }
     try {
@@ -1476,7 +1555,7 @@ async function startServer() {
         INSERT INTO library_links (title, description, url, category, image_url)
         VALUES ($1, $2, $3, $4, $5)
         RETURNING *
-      `, [title, description || '', safeUrl, category || 'Geral', image_url || '']);
+      `, [title, description || '', safeUrl, category || 'Geral', safeImageUrl]);
       res.json(insertRes.rows[0]);
     } catch (err) {
       console.error(err);

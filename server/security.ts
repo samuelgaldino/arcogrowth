@@ -121,12 +121,188 @@ export function isAllowedCorsOrigin(
   return false;
 }
 
+export const SESSION_COOKIE_NAME = 'arco_session';
+const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
+
+const COMMON_WEAK_PASSWORDS = new Set([
+  '12345678',
+  '123456789',
+  '1234567890',
+  '87654321',
+  '00000000',
+  '11111111',
+  'password',
+  'password1',
+  'senha123',
+  'senha1234',
+  'qwerty123',
+  'abc12345',
+  'admin123',
+  'admin1234',
+  'arcogrowth',
+]);
+
+export function validateStrongPassword(password: unknown): { ok: boolean; error?: string } {
+  if (typeof password !== 'string') {
+    return { ok: false, error: 'A senha deve ter entre 8 e 128 caracteres.' };
+  }
+  if (password.length < 8 || password.length > 128) {
+    return { ok: false, error: 'A senha deve ter entre 8 e 128 caracteres.' };
+  }
+  if (!password.trim()) {
+    return { ok: false, error: 'A senha não pode conter apenas espaços.' };
+  }
+  if (COMMON_WEAK_PASSWORDS.has(password.toLowerCase())) {
+    return { ok: false, error: 'Escolha uma senha menos comum e mais segura.' };
+  }
+  return { ok: true };
+}
+
+export function hashResetToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const cookies: Record<string, string> = {};
+  if (!cookieHeader || typeof cookieHeader !== 'string') return cookies;
+
+  for (const part of cookieHeader.split(';')) {
+    const eqIndex = part.indexOf('=');
+    if (eqIndex <= 0) continue;
+    const key = part.slice(0, eqIndex).trim();
+    const rawValue = part.slice(eqIndex + 1).trim();
+    if (!key) continue;
+    try {
+      cookies[key] = decodeURIComponent(rawValue);
+    } catch {
+      cookies[key] = rawValue;
+    }
+  }
+  return cookies;
+}
+
+export function serializeSessionCookie(token: string, isSecure: boolean): string {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'Path=/',
+    `Max-Age=${SESSION_MAX_AGE_SECONDS}`,
+  ];
+  if (isSecure) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  return parts.join('; ');
+}
+
+export function clearSessionCookie(isSecure: boolean): string {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    'HttpOnly',
+    'Path=/',
+    'Max-Age=0',
+  ];
+  if (isSecure) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  return parts.join('; ');
+}
+
+export function extractBearerToken(authHeader: string | undefined): string | null {
+  if (!authHeader || typeof authHeader !== 'string') return null;
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const candidate = authHeader.slice(7).trim();
+  if (!candidate || candidate === 'null' || candidate === 'undefined' || candidate === 'cookie') {
+    return null;
+  }
+  return candidate;
+}
+
+export function extractRequestToken(req: Request): { token: string | null; source: 'bearer' | 'cookie' | null } {
+  const bearer = extractBearerToken(req.headers.authorization);
+  if (bearer) return { token: bearer, source: 'bearer' };
+
+  const cookies = parseCookies(req.headers.cookie);
+  const cookieToken = cookies[SESSION_COOKIE_NAME];
+  if (cookieToken) return { token: cookieToken, source: 'cookie' };
+
+  return { token: null, source: null };
+}
+
+export function isTrustedCsrfRequest(params: {
+  method: string;
+  origin: string | undefined;
+  referer: string | undefined;
+  secFetchSite: string | undefined;
+  requestHost: string | undefined;
+  allowedOrigins: Set<string>;
+}): boolean {
+  const method = params.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
+
+  if (params.origin) {
+    return isAllowedCorsOrigin(params.origin, params.requestHost, params.allowedOrigins);
+  }
+
+  if (params.referer) {
+    try {
+      const refererOrigin = new URL(params.referer).origin;
+      return isAllowedCorsOrigin(refererOrigin, params.requestHost, params.allowedOrigins);
+    } catch {
+      return false;
+    }
+  }
+
+  if (params.secFetchSite === 'cross-site') {
+    return false;
+  }
+
+  return true;
+}
+
+export function buildContentSecurityPolicy(isProduction: boolean): string {
+  const scriptSrc = isProduction
+    ? "script-src 'self' 'unsafe-inline'"
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+
+  const connectSrc = isProduction
+    ? "connect-src 'self' https:"
+    : "connect-src 'self' http: https: ws: wss:";
+
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "form-action 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob: https:",
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com https://www.loom.com https://loom.com https://fast.wistia.net https://iframe.mediadelivery.net https://*.pandavideo.com.br",
+    connectSrc,
+  ].join('; ');
+}
+
+export function buildEmailIpKey(req: Request): string {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  if (rawEmail && rawEmail.length <= 254) {
+    return `${ip}:${rawEmail}`;
+  }
+  return ip;
+}
+
 type RateLimitBucket = { count: number; resetAt: number };
 
 export function createRateLimiter(options: {
   windowMs: number;
   maxRequests: number;
   message?: string;
+  keyFn?: (req: Request) => string;
 }) {
   const buckets = new Map<string, RateLimitBucket>();
 
@@ -139,11 +315,13 @@ export function createRateLimiter(options: {
       }
     }
 
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const current = buckets.get(ip);
+    const key = options.keyFn
+      ? options.keyFn(req)
+      : (req.ip || req.socket.remoteAddress || 'unknown');
+    const current = buckets.get(key);
 
     if (!current || current.resetAt <= now) {
-      buckets.set(ip, { count: 1, resetAt: now + options.windowMs });
+      buckets.set(key, { count: 1, resetAt: now + options.windowMs });
       return next();
     }
 
